@@ -1,0 +1,998 @@
+{% extends "layout.html" %}
+{% block title %}Add Break{% endblock %}
+{% set show_bottom_nav=false %}
+{% block content %}
+<style>
+/* ================= ROOT ================= */
+body {
+    background: #f3f4f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ================= PAGE WRAP ================= */
+.break-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* ================= CARD ================= */
+.break-card {
+    background: #fff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 14px;
+    padding: 20px 18px 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+/* ================= TITLE ================= */
+.break-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ================= TOGGLE ================= */
+.break-toggle {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 22px;
+    border: 1.5px solid #0a4fb3;
+    background: #fff;
+    color: #0a4fb3;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.toggle-btn.active {
+    background: #0a4fb3;
+    color: #fff;
+}
+
+.toggle-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ================= INPUT ================= */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    font-size: 13px;
+    color: #374151;
+    margin-bottom: 6px;
+    display: block;
+    font-weight: 500;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 10px 12px;
+    transition: border-color 0.2s;
+}
+
+.input-box:focus-within {
+    border-color: #0a4fb3;
+}
+
+.input-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 14px;
+}
+
+.calendar-icon {
+    margin-right: 8px;
+    font-size: 16px;
+    color: #6b7280;
+}
+
+/* ================= EXISTING BREAKS SECTION ================= */
+.existing-section {
+    margin: 16px 0;
+    padding: 14px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 12px;
+    display: none;
+}
+
+.existing-section.show {
+    display: block;
+}
+
+.existing-section.full-break {
+    background: #fee2e2;
+    border-color: #fca5a5;
+}
+
+.existing-section.available {
+    background: #d1fae5;
+    border-color: #6ee7b7;
+}
+
+.existing-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.existing-title {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.existing-title.full-break {
+    color: #dc2626;
+}
+
+.existing-title.partial-break {
+    color: #d97706;
+}
+
+.existing-title.available {
+    color: #059669;
+}
+
+.existing-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.existing-badge.full-break {
+    background: #dc2626;
+    color: white;
+}
+
+.existing-badge.partial-break {
+    background: #f59e0b;
+    color: white;
+}
+
+.existing-badge.available {
+    background: #10b981;
+    color: white;
+}
+
+.existing-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.existing-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: white;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.existing-slot-time {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #374151;
+}
+
+.existing-slot-delete {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.existing-slot-delete:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.clear-all-btn {
+    font-size: 12px;
+    color: #dc2626;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.clear-all-btn:hover {
+    color: #b91c1c;
+}
+
+/* ================= PARTIAL ================= */
+.partial-section {
+    display: none;
+    margin-top: 8px;
+}
+
+.partial-section.show {
+    display: block;
+}
+
+.partial-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0 10px;
+}
+
+.partial-header span {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.add-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: #0a4fb3;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.add-btn:hover {
+    background: #083d8f;
+    transform: scale(1.05);
+}
+
+/* ================= TIME ROW ================= */
+.time-slots-container {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.time-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 12px;
+    background: #f9fafb;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+}
+
+.time-row.new-slot {
+    border: 1.5px dashed #0a4fb3;
+    background: #eff6ff;
+}
+
+.time-box {
+    flex: 1;
+}
+
+.time-box label {
+    font-size: 11px;
+    color: #6b7280;
+    margin-bottom: 4px;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.time-box input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1.5px solid #d1d5db;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.time-box input:focus {
+    outline: none;
+    border-color: #0a4fb3;
+}
+
+.remove-btn {
+    font-size: 20px;
+    cursor: pointer;
+    color: #9ca3af;
+    background: none;
+    border: none;
+    padding: 4px;
+    transition: color 0.2s;
+}
+
+.remove-btn:hover {
+    color: #dc2626;
+}
+
+/* ================= SUBMIT ================= */
+.submit-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 22px;
+    border: none;
+    background: #0a4fb3;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.submit-btn:hover {
+    background: #083d8f;
+    transform: translateY(-1px);
+}
+
+.submit-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.back-btn-form {
+    background-color: transparent;
+    color: #374151;
+    border: 1.5px solid #d1d5db;
+    margin-top: 10px;
+}
+
+.back-btn-form:hover {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+/* ================= ERROR ================= */
+.error-text {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* ================= INFO BOX ================= */
+.info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #1e40af;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.info-box.warning {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+}
+
+.info-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+/* ================= LOADING ================= */
+.loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    z-index: 10;
+    display: none;
+}
+
+.loading-overlay.show {
+    display: flex;
+}
+
+.spinner-small {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #e5e7eb;
+    border-top-color: #0a4fb3;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ================= TOAST ================= */
+.toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toast.show {
+    opacity: 1;
+}
+
+.toast.success {
+    background: #059669;
+}
+
+.toast.error {
+    background: #dc2626;
+}
+
+/* ================= DESKTOP ================= */
+@media (min-width: 768px) {
+    .break-card {
+        max-width: 480px;
+    }
+}
+</style>
+
+<div class="break-wrapper">
+    <div class="break-card" style="position: relative;">
+        
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner-small"></div>
+        </div>
+
+        <div class="break-title">
+            Add Break
+        </div>
+
+        <!-- Toggle -->
+        <div class="break-toggle">
+            <button class="toggle-btn active" id="fullDayBtn" onclick="setBreakType('full')">Full day</button>
+            <button class="toggle-btn" id="partialDayBtn" onclick="setBreakType('partial')">Partial day</button>
+        </div>
+
+        <!-- Dates -->
+        <div class="form-group">
+            <label class="form-label">Start date</label>
+            <div class="input-box">
+                <span class="calendar-icon">📅</span>
+                <input type="date" id="startDate" required onchange="onDateChange()">
+            </div>
+            <div class="error-text" id="startDateError"></div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">End date (optional - for date range)</label>
+            <div class="input-box">
+                <span class="calendar-icon">📅</span>
+                <input type="date" id="endDate" onchange="onDateChange()">
+            </div>
+            <div class="error-text" id="endDateError"></div>
+        </div>
+
+        <!-- Existing Breaks Section -->
+        <div class="existing-section" id="existingSection">
+            <div class="existing-header">
+                <span class="existing-title" id="existingTitle">
+                    ⏰ Existing Breaks
+                </span>
+                <button class="clear-all-btn" id="clearAllBtn" onclick="clearAllExisting()">Clear All</button>
+            </div>
+            <div class="existing-slots" id="existingSlots">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Info Box (shown when adding to existing) -->
+        <div class="info-box warning" id="infoBox" style="display: none;">
+            <span class="info-icon">⚠️</span>
+            <span id="infoText">This date already has breaks. New breaks will be added to existing ones.</span>
+        </div>
+
+        <!-- Partial Day Section -->
+        <div class="partial-section" id="partialSection">
+            <div class="partial-header">
+                <span>Add new break times</span>
+                <button class="add-btn" onclick="addTimeSlot()">+</button>
+            </div>
+
+            <div class="time-slots-container" id="timeSlotsContainer">
+                <!-- Time slots will be added here -->
+            </div>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" onclick="submitBreak()">
+            <span id="submitBtnText">Add Break</span>
+        </button>
+        <button class="submit-btn back-btn-form" onclick="history.back()">← Back</button>
+
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ================= STATE =================
+let breakType = 'full';
+let timeSlots = [];
+let existingEntries = [];
+let selectedDate = null;
+
+// ================= INITIALIZATION =================
+document.addEventListener('DOMContentLoaded', function() {
+    // Check for pre-filled date from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const prefilledDate = urlParams.get('date');
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('startDate').min = today;
+    document.getElementById('endDate').min = today;
+    
+    if (prefilledDate) {
+        document.getElementById('startDate').value = prefilledDate;
+        selectedDate = prefilledDate;
+        fetchExistingData(prefilledDate);
+    } else {
+        // Set default start date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('startDate').value = tomorrow.toISOString().split('T')[0];
+        selectedDate = tomorrow.toISOString().split('T')[0];
+    }
+    
+    // Add one default time slot for partial breaks
+    timeSlots = [{ start: '09:00', end: '17:00' }];
+    renderTimeSlots();
+});
+
+// ================= DATE CHANGE HANDLER =================
+function onDateChange() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    if (startDate) {
+        selectedDate = startDate;
+        
+        // If single date selected (no end date or same as start)
+        if (!endDate || endDate === startDate) {
+            fetchExistingData(startDate);
+        } else {
+            // Date range - hide existing section
+            hideExistingSection();
+            document.getElementById('infoBox').style.display = 'none';
+        }
+    }
+}
+
+// ================= FETCH EXISTING DATA =================
+async function fetchExistingData(dateStr) {
+    showLoading(true);
+    
+    try {
+        const response = await fetch('/api/availability');
+        const data = await response.json();
+        
+        if (data.success) {
+            // Find entries for this date
+            const dateEntry = data.availability.find(item => item.date === dateStr);
+            
+            if (dateEntry) {
+                existingEntries = dateEntry.entries || [];
+                displayExistingData(dateEntry);
+            } else {
+                existingEntries = [];
+                hideExistingSection();
+                document.getElementById('infoBox').style.display = 'none';
+            }
+        }
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        existingEntries = [];
+        hideExistingSection();
+    }
+    
+    showLoading(false);
+}
+
+// ================= DISPLAY EXISTING DATA =================
+function displayExistingData(entry) {
+    const section = document.getElementById('existingSection');
+    const title = document.getElementById('existingTitle');
+    const slotsContainer = document.getElementById('existingSlots');
+    const infoBox = document.getElementById('infoBox');
+    const infoText = document.getElementById('infoText');
+    
+    // Remove previous classes
+    section.classList.remove('full-break', 'available');
+    title.classList.remove('full-break', 'partial-break', 'available');
+    
+    let html = '';
+    let statusIcon = '';
+    let statusText = '';
+    let badgeClass = '';
+    
+    if (entry.status === 'full-break') {
+        statusIcon = '🚫';
+        statusText = 'Full Day Break';
+        badgeClass = 'full-break';
+        section.classList.add('full-break');
+        title.classList.add('full-break');
+        
+        html = `
+            <div class="existing-slot">
+                <span class="existing-slot-time">🚫 Unavailable entire day</span>
+                <button class="existing-slot-delete" onclick="deleteExistingEntry(${entry.entries[0].id})" title="Delete">
+                    ✕
+                </button>
+            </div>
+        `;
+        
+        infoText.textContent = 'This date has a full-day break. Delete it first to add partial breaks.';
+        infoBox.style.display = 'flex';
+        
+        // Disable partial option
+        document.getElementById('partialDayBtn').disabled = true;
+        setBreakType('full');
+        
+    } else if (entry.status === 'partial-break') {
+        statusIcon = '⏰';
+        statusText = `Partial Breaks (${entry.entry_count})`;
+        badgeClass = 'partial-break';
+        title.classList.add('partial-break');
+        
+        entry.entries.forEach(e => {
+            html += `
+                <div class="existing-slot">
+                    <span class="existing-slot-time">
+                        🕐 ${formatTime(e.start_time)} → ${formatTime(e.end_time)}
+                    </span>
+                    <button class="existing-slot-delete" onclick="deleteExistingEntry(${e.id})" title="Delete">
+                        ✕
+                    </button>
+                </div>
+            `;
+        });
+        
+        infoText.textContent = 'This date has partial breaks. You can add more time slots below.';
+        infoBox.style.display = 'flex';
+        
+        // Enable partial option
+        document.getElementById('partialDayBtn').disabled = false;
+        
+    } else if (entry.status === 'available') {
+        statusIcon = '✅';
+        statusText = 'Available';
+        badgeClass = 'available';
+        section.classList.add('available');
+        title.classList.add('available');
+        
+        entry.entries.forEach(e => {
+            html += `
+                <div class="existing-slot">
+                    <span class="existing-slot-time">
+                        ✅ ${formatTime(e.start_time)} → ${formatTime(e.end_time)}
+                    </span>
+                </div>
+            `;
+        });
+        
+        infoText.textContent = 'This date is set as available. Adding a break will replace availability.';
+        infoBox.style.display = 'flex';
+        
+        // Enable both options
+        document.getElementById('partialDayBtn').disabled = false;
+    }
+    
+    title.innerHTML = `${statusIcon} ${statusText} <span class="existing-badge ${badgeClass}">${entry.entry_count}</span>`;
+    slotsContainer.innerHTML = html;
+    section.classList.add('show');
+    
+    // Show/hide clear all based on entry count
+    document.getElementById('clearAllBtn').style.display = entry.entry_count > 1 ? 'block' : 'none';
+}
+
+function hideExistingSection() {
+    document.getElementById('existingSection').classList.remove('show');
+    document.getElementById('partialDayBtn').disabled = false;
+    existingEntries = [];
+}
+
+// ================= DELETE EXISTING ENTRY =================
+async function deleteExistingEntry(entryId) {
+    if (!confirm('Delete this entry?')) return;
+    
+    showLoading(true);
+    
+    try {
+        const response = await fetch(`/api/availability/${entryId}`, { method: 'DELETE' });
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(data.message || 'Deleted successfully', 'success');
+            // Refresh existing data
+            if (selectedDate) {
+                await fetchExistingData(selectedDate);
+            }
+        } else {
+            showToast(data.message || 'Failed to delete', 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('An error occurred', 'error');
+    }
+    
+    showLoading(false);
+}
+
+// ================= CLEAR ALL EXISTING =================
+async function clearAllExisting() {
+    if (!confirm('Delete all entries for this date?')) return;
+    
+    showLoading(true);
+    
+    try {
+        for (const entry of existingEntries) {
+            await fetch(`/api/availability/${entry.id}`, { method: 'DELETE' });
+        }
+        
+        showToast('All entries cleared', 'success');
+        hideExistingSection();
+        document.getElementById('infoBox').style.display = 'none';
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('An error occurred', 'error');
+    }
+    
+    showLoading(false);
+}
+
+// ================= SET BREAK TYPE =================
+function setBreakType(type) {
+    breakType = type;
+    
+    document.getElementById('fullDayBtn').classList.toggle('active', type === 'full');
+    document.getElementById('partialDayBtn').classList.toggle('active', type === 'partial');
+    document.getElementById('partialSection').classList.toggle('show', type === 'partial');
+    
+    // Update submit button text
+    const submitText = document.getElementById('submitBtnText');
+    if (type === 'full') {
+        submitText.textContent = 'Add Full Day Break';
+    } else {
+        submitText.textContent = 'Add Partial Break';
+    }
+}
+
+// ================= TIME SLOTS =================
+function renderTimeSlots() {
+    const container = document.getElementById('timeSlotsContainer');
+    
+    if (timeSlots.length === 0) {
+        container.innerHTML = `
+            <p style="color: #6b7280; font-size: 13px; text-align: center; padding: 20px;">
+                No time slots added.<br>Click + to add a break time.
+            </p>
+        `;
+        return;
+    }
+    
+    let html = '';
+    
+    timeSlots.forEach((slot, index) => {
+        html += `
+            <div class="time-row new-slot" id="timeSlot-${index}">
+                <div class="time-box">
+                    <label>Start Time</label>
+                    <input type="time" value="${slot.start}" onchange="updateTimeSlot(${index}, 'start', this.value)">
+                </div>
+                <div class="time-box">
+                    <label>End Time</label>
+                    <input type="time" value="${slot.end}" onchange="updateTimeSlot(${index}, 'end', this.value)">
+                </div>
+                <button class="remove-btn" onclick="removeTimeSlot(${index})" title="Remove">×</button>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function addTimeSlot() {
+    // Default to next available time
+    let defaultStart = '09:00';
+    let defaultEnd = '17:00';
+    
+    if (timeSlots.length > 0) {
+        const lastSlot = timeSlots[timeSlots.length - 1];
+        // Set start to end of last slot
+        defaultStart = lastSlot.end;
+        // Set end to 2 hours after start
+        const [h, m] = lastSlot.end.split(':');
+        const endHour = Math.min(parseInt(h) + 2, 23);
+        defaultEnd = `${String(endHour).padStart(2, '0')}:${m}`;
+    }
+    
+    timeSlots.push({ start: defaultStart, end: defaultEnd });
+    renderTimeSlots();
+    
+    // Scroll to new slot
+    const container = document.getElementById('timeSlotsContainer');
+    container.scrollTop = container.scrollHeight;
+}
+
+function removeTimeSlot(index) {
+    timeSlots.splice(index, 1);
+    renderTimeSlots();
+}
+
+function updateTimeSlot(index, field, value) {
+    timeSlots[index][field] = value;
+}
+
+// ================= VALIDATION =================
+function validateForm() {
+    let isValid = true;
+    
+    document.getElementById('startDateError').textContent = '';
+    document.getElementById('endDateError').textContent = '';
+    
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    if (!startDate) {
+        document.getElementById('startDateError').textContent = 'Start date is required';
+        isValid = false;
+    }
+    
+    if (endDate && new Date(endDate) < new Date(startDate)) {
+        document.getElementById('endDateError').textContent = 'End date must be after start date';
+        isValid = false;
+    }
+    
+    if (breakType === 'partial') {
+        if (timeSlots.length === 0) {
+            showToast('Please add at least one time slot', 'error');
+            isValid = false;
+        }
+        
+        for (const slot of timeSlots) {
+            if (!slot.start || !slot.end) {
+                showToast('Please fill all time fields', 'error');
+                isValid = false;
+                break;
+            }
+            if (slot.end <= slot.start) {
+                showToast('End time must be after start time', 'error');
+                isValid = false;
+                break;
+            }
+        }
+    }
+    
+    return isValid;
+}
+
+// ================= SUBMIT =================
+async function submitBreak() {
+    if (!validateForm()) return;
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitBtnText');
+    submitBtn.disabled = true;
+    submitText.textContent = 'Saving...';
+    
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value || startDate;
+    
+    const payload = {
+        start_date: startDate,
+        end_date: endDate,
+        break_type: breakType,
+        time_slots: breakType === 'partial' ? timeSlots.map(slot => ({
+            start_time: slot.start + ':00',
+            end_time: slot.end + ':00'
+        })) : []
+    };
+    
+    console.log('Submitting:', payload);
+    
+    try {
+        const response = await fetch('/api/availability/add-break', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(data.message || 'Break added successfully!', 'success');
+            
+            setTimeout(() => {
+                window.location.href = '/my-availability';
+            }, 1500);
+        } else {
+            showToast(data.message || 'Failed to add break', 'error');
+            submitBtn.disabled = false;
+            submitText.textContent = breakType === 'full' ? 'Add Full Day Break' : 'Add Partial Break';
+        }
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('An error occurred', 'error');
+        submitBtn.disabled = false;
+        submitText.textContent = breakType === 'full' ? 'Add Full Day Break' : 'Add Partial Break';
+    }
+}
+
+// ================= HELPERS =================
+function formatTime(timeStr) {
+    if (!timeStr) return '';
+    const [hours, minutes] = timeStr.split(':');
+    const h = parseInt(hours);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const hour12 = h % 12 || 12;
+    return `${hour12}:${minutes} ${ampm}`;
+}
+
+function showLoading(show) {
+    document.getElementById('loadingOverlay').classList.toggle('show', show);
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast show ${type}`;
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+</script>
+
+{% endblock %}

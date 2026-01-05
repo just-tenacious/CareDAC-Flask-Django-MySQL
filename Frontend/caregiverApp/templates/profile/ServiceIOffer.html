@@ -1,0 +1,305 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav = False %}
+{% block title %}Service I Offer - CareConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #fff;
+        font-family: "Inter", sans-serif;
+    }
+
+    .mobile-wrapper {
+        max-width: 95%;
+        margin: 0 auto;
+        padding: 0 20px 90px;
+    }
+
+    /* Header */
+    .header {
+        display: flex;
+        align-items: center;
+        padding: 16px 0;
+        font-size: 18px;
+        font-weight: 600;
+        gap: 12px;
+    }
+
+    .header i {
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    /* Service List */
+    .service-list {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .service-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .service-item input[type="checkbox"] {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid #d0d0d0;
+        border-radius: 4px;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .service-item input[type="checkbox"]:checked {
+        border-color: #0d6efd;
+        background: #0d6efd;
+    }
+
+    .service-item input[type="checkbox"]:checked::after {
+        content: "✓";
+        color: #fff;
+        font-size: 12px;
+        position: absolute;
+        top: -1px;
+        left: 3px;
+        font-weight: 700;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .alert-success {
+        background: #d1f2eb;
+        color: #0f5132;
+        border: 1px solid #0f5132;
+    }
+
+    .alert-error {
+        background: #f8d7da;
+        color: #842029;
+        border: 1px solid #842029;
+    }
+
+    /* Buttons */
+    .actions {
+        position: fixed;
+        bottom: 20px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        padding: 0 20px;
+        background: #fff;
+    }
+
+    .btn-cancel,
+    .btn-save {
+        width: 48%;
+        padding: 14px 0;
+        font-size: 17px;
+        border-radius: 30px;
+        border: none;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .btn-cancel {
+        border: 1.5px solid #0d6efd;
+        background: #fff;
+        color: #0d6efd;
+    }
+
+    .btn-save {
+        background: #0d6efd;
+        color: #fff;
+    }
+
+    .btn-save:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 450px) {
+        .mobile-wrapper {
+            padding: 0 16px 100px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mobile-wrapper">
+
+    <!-- HEADER -->
+    <div class="header">
+        <i class="bi bi-arrow-left" onclick="history.back()"></i>
+        Service I offer
+    </div>
+
+    <!-- Alert Messages -->
+    <div id="alertContainer"></div>
+
+    <!-- SERVICES FORM -->
+    <form id="servicesForm" method="POST" action="/api/save-services">
+        <div class="service-list">
+
+            <label class="service-item">
+                <input type="checkbox" name="services" value="Personal Care">
+                Personal care
+            </label>
+
+            <label class="service-item">
+                <input type="checkbox" name="services" value="Domestic Assistance">
+                Domestic Assistance
+            </label>
+
+            <label class="service-item">
+                <input type="checkbox" name="services" value="Social Support">
+                Social Support & Community Participation
+            </label>
+
+            <label class="service-item">
+                <input type="checkbox" name="services" value="Specialist Care">
+                Specialist Care
+            </label>
+
+            <label class="service-item">
+                <input type="checkbox" name="services" value="Transport">
+                Out and About Transport
+            </label>
+
+            <label class="service-item">
+                <input type="checkbox" name="services" value="Respite Care">
+                Relief Respite Care
+            </label>
+
+            <label class="service-item">
+                <input type="checkbox" name="services" value="Counselling">
+                Coaching & Counselling
+            </label>
+
+            <label class="service-item">
+                <input type="checkbox" name="services" value="Disability Products">
+                Disability Products
+            </label>
+
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="actions">
+            <a href="javascript:history.back()" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn-save" id="saveBtn">Save</button>
+        </div>
+    </form>
+
+</div>
+
+<script>
+document.getElementById('servicesForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const saveBtn = document.getElementById('saveBtn');
+    const alertContainer = document.getElementById('alertContainer');
+    
+    // Get all checked services
+    const checkboxes = document.querySelectorAll('input[name="services"]:checked');
+    const services = Array.from(checkboxes).map(cb => cb.value);
+    
+    // Validate at least one service is selected
+    if (services.length === 0) {
+        alertContainer.innerHTML = `
+            <div class="alert alert-error">
+                Please select at least one service
+            </div>
+        `;
+        setTimeout(() => alertContainer.innerHTML = '', 3000);
+        return;
+    }
+    
+    // Disable button
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+    
+    try {
+        const response = await fetch('/api/save-services', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ services: services })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alertContainer.innerHTML = `
+                <div class="alert alert-success">
+                    ${result.message}
+                </div>
+            `;
+            
+            // Redirect after 1.5 seconds
+            setTimeout(() => {
+                window.location.href = result.redirect_url || '/profile';
+            }, 1500);
+        } else {
+            alertContainer.innerHTML = `
+                <div class="alert alert-error">
+                    ${result.message || 'Failed to save services'}
+                </div>
+            `;
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alertContainer.innerHTML = `
+            <div class="alert alert-error">
+                An error occurred. Please try again.
+            </div>
+        `;
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save';
+    }
+    
+    // Auto-hide alert after 3 seconds
+    setTimeout(() => alertContainer.innerHTML = '', 3000);
+});
+
+// Load existing services when page loads
+window.addEventListener('DOMContentLoaded', async function() {
+    try {
+        const response = await fetch('/api/get-services');
+        const result = await response.json();
+        
+        if (result.success && result.services) {
+            const savedServices = result.services.split(',').map(s => s.trim());
+            
+            // Check the boxes for saved services
+            document.querySelectorAll('input[name="services"]').forEach(checkbox => {
+                if (savedServices.includes(checkbox.value)) {
+                    checkbox.checked = true;
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Error loading services:', error);
+    }
+});
+</script>
+{% endblock %}

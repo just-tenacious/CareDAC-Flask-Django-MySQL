@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+{% block title %}Policy{% endblock %}
+
+{% block content %}
+<style>
+/* ================= BASE ================= */
+body {
+    background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ================= CONTAINER ================= */
+.policy-container {
+    max-width: 1250px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: #fff;
+}
+
+/* ================= HEADER ================= */
+.policy-header {
+    background: #ffffff;
+    padding: 18px 16px 20px;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #111827;
+}
+
+.header-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+/* ================= CONTENT ================= */
+.policy-content {
+    padding: 24px 16px;
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ================= DESKTOP ================= */
+@media (min-width: 768px) {
+    .policy-container {
+        margin-top: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+}
+</style>
+
+<div class="policy-container">
+
+    <!-- Header -->
+    <div class="policy-header">
+        <div class="header-row">
+            <button class="back-btn" onclick="history.back()">&#8592;</button>
+            <div class="header-title">Policy</div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="policy-content">
+        <!-- Replace this text with your actual policy -->
+        <p>
+            This policy outlines how our platform operates, how user data is handled,
+            and the responsibilities of all users.
+        </p>
+
+        <p>
+            By using our services, you agree to comply with all policies, rules,
+            and regulations defined by the company.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

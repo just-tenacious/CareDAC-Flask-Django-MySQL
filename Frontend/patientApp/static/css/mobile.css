@@ -1,0 +1,1051 @@
+/* ----------------------------------------------------
+   GLOBAL / UTILITY
+---------------------------------------------------- */
+body.patient-app {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: #f9f9f9;
+}
+
+body.patient-app h1,
+body.patient-app h2,
+body.patient-app h3,
+body.patient-app h4,
+body.patient-app h5,
+body.patient-app h6,
+body.patient-app p {
+    margin: 0;
+}
+
+
+/* ----------------------------------------------------
+   BOTTOM NAVIGATION
+---------------------------------------------------- */
+.patient-app .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 75px;
+    background: #ffffff;
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    box-shadow: 0px -4px 18px rgba(0,0,0,0.08);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 100;
+}
+.main-content {
+    padding-bottom: 75px;   /* Same height as bottom nav */
+}
+
+.patient-app .bottom-nav .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 12px;
+    color: #8c8c8c;
+    text-decoration: none;
+    width: 25%;
+}
+
+.patient-app .bottom-nav .nav-item i {
+    font-size: 20px;
+    margin-bottom: 4px;
+    color: #8c8c8c;
+    transition: 0.2s;
+}
+
+.patient-app .bottom-nav .nav-item.active i,
+.patient-app .bottom-nav .nav-item.active span {
+    color: #0057ff;
+    font-weight: 600;
+}
+
+.patient-app .bottom-nav .nav-item:hover i,
+.patient-app .bottom-nav .nav-item:hover span {
+    color: #0057ff;
+}
+
+
+/* ----------------------------------------------------
+   HOME PAGE (Top Bar, Sections, Cards)
+---------------------------------------------------- */
+.patient-home .home-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 18px 20px;
+}
+
+.patient-home .location-box .label {
+    font-size: 12px;
+    color: #ff6f00;
+}
+
+.patient-home .location-select {
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.patient-home .top-icons {
+    display: flex;
+    gap: 12px;
+}
+
+.patient-home .circle-icon {
+    width: 40px;
+    height: 40px;
+    background: #f1f3f8;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #444;
+    font-size: 18px;
+}
+
+.patient-home .section {
+    padding: 0 20px;
+}
+
+.patient-home .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+}
+
+.patient-home .section-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.patient-home .view-all {
+    font-size: 14px;
+    color: #0057ff;
+}
+
+
+/* ----------------------------------------------------
+   BOOKING CARD
+---------------------------------------------------- */
+.patient-home .booking-card,
+.patient-bookings .booking-card {
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    padding: 14px;
+    margin-top: 12px;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+.patient-bookings .booking-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    margin-right: 14px;
+}
+
+.patient-home .booking-duration {
+    margin-left: auto;
+    font-weight: 600;
+    background: #f1f3f8;
+    padding: 6px 12px;
+    border-radius: 10px;
+}
+
+
+
+/* ----------------------------------------------------
+   CAREGIVER CARD
+---------------------------------------------------- */
+.patient-home .caregiver-card {
+    background: white;
+    display: flex;
+    padding: 14px;
+    margin-top: 18px;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+.patient-home .caregiver-photo {
+    width: 65px;
+    height: 65px;
+    border-radius: 16px;
+    margin-right: 14px;
+}
+
+.patient-home .caregiver-details {
+    width: 100%;
+}
+
+.patient-home .caregiver-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.patient-home .rating i {
+    color: #ffc300;
+}
+
+.patient-home .location {
+    font-size: 14px;
+    color: #666;
+    margin-top: -2px;
+}
+
+.patient-home .rate {
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.patient-home .availability {
+    color: #333;
+    font-size: 14px;
+}
+
+.patient-home .verified {
+    margin-top: 6px;
+    color: #009944;
+    font-size: 14px;
+}
+
+.patient-home .description {
+    font-size: 13px;
+    color: #555;
+    margin-top: 9px;
+}
+
+
+/* ----------------------------------------------------
+   CHAT PAGE
+---------------------------------------------------- */
+.patient-chat .chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #fff;
+    border-bottom: 1px solid #e6e6e6;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.patient-chat .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.patient-chat .chat-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.patient-chat .chat-username {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.patient-chat .chat-status {
+    display: flex;
+    align-items: center;
+    margin-top: 2px;
+}
+
+.patient-chat .status-dot {
+    width: 8px;
+    height: 8px;
+    background: #2ecc71;
+    border-radius: 50%;
+}
+
+.patient-chat .online-text {
+    font-size: 12px;
+    color: #777;
+    margin-left: 5px;
+}
+
+.patient-chat .chat-body {
+    padding: 15px;
+    padding-bottom: 90px;
+    background: #f9f9f9;
+    height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+
+.patient-chat .msg-block {
+    margin-bottom: 22px;
+}
+
+.patient-chat .sender-name {
+    font-size: 12px;
+    color: #4a4a4a;
+    margin-bottom: 4px;
+}
+
+.patient-chat .msg {
+    max-width: 78%;
+    padding: 12px 14px;
+    font-size: 15px;
+    border-radius: 16px;
+    line-height: 1.35;
+    display: inline-block;
+}
+
+.patient-chat .received {
+    background: #f1f1f1;
+    color: #333;
+    border-bottom-left-radius: 4px;
+}
+
+.patient-chat .sent-block {
+    text-align: right;
+}
+
+.patient-chat .sent {
+    background: #ff8f4c;
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+.patient-chat .msg-time {
+    font-size: 11px;
+    color: #999;
+    margin-top: 4px;
+}
+
+.patient-chat .file-box {
+    background: #f1f1f1;
+    padding: 12px;
+    border-radius: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    max-width: 70%;
+}
+
+.patient-chat .chat-input {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 12px 15px;
+    display: flex;
+    gap: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.patient-chat .chat-input input {
+    flex: 1;
+    padding: 12px 18px;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+}
+
+.patient-chat .chat-input button {
+    width: 48px;
+    height: 48px;
+    background: #005eff;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+}
+
+
+/* ----------------------------------------------------
+   FILTER PAGE
+---------------------------------------------------- */
+.patient-filter .filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+}
+
+.patient-filter .clear-filter-tag {
+    background: transparent;
+    border: 1px solid #ccc;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.patient-filter .filter-wrapper {
+    padding: 0 20px 120px;
+}
+
+.patient-filter .filter-section {
+    margin-bottom: 22px;
+}
+
+.patient-filter .dropdown-box {
+    background: #f4f6fa;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.patient-filter .dropdown-box select {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+}
+
+.patient-filter .card-box {
+    background: white;
+    padding: 16px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.patient-filter .rating-stars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.patient-filter .rating-star {
+    background: white;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+}
+
+.patient-filter .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.patient-filter .pill {
+    background: #f1f3f8;
+    padding: 10px 14px;
+    border-radius: 20px;
+}
+
+.patient-filter .filter-actions-fixed {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 16px 20px;
+    display: flex;
+    gap: 14px;
+    border-top: 1px solid #ddd;
+}
+
+.patient-filter .btn-clear {
+    flex: 1;
+    background: white;
+    border: 1px solid #aaa;
+    padding: 14px 0;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.patient-filter .btn-apply {
+    flex: 1;
+    background: #0057ff;
+    border: none;
+    padding: 14px 0;
+    border-radius: 12px;
+    font-weight: 600;
+    color: white;
+}
+
+
+/* ----------------------------------------------------
+   CAREGIVER DETAILS PAGE
+---------------------------------------------------- */
+.patient-caregiver-details .details-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 20px;
+}
+
+.patient-caregiver-details .caregiver-top-card {
+    text-align: center;
+    padding: 20px;
+}
+
+.patient-caregiver-details .caregiver-avatar {
+    width: 110px;
+    height: 110px;
+    border-radius: 18px;
+}
+
+.patient-caregiver-details .job-type {
+    font-size: 13px;
+    color: #4a4a4a;
+    font-weight: 600;
+}
+
+.patient-caregiver-details .caregiver-name {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.patient-caregiver-details .rating-block {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.patient-caregiver-details .bg-check {
+    margin-top: 12px;
+    color: green;
+}
+
+.patient-caregiver-details .price-exp {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 16px;
+}
+
+.patient-caregiver-details .card-section {
+    background: white;
+    margin: 16px 20px;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+}
+
+.patient-caregiver-details .book-now-area {
+    padding: 20px;
+}
+
+.patient-caregiver-details .book-now-btn {
+    width: 100%;
+    padding: 15px 0;
+    background: #0059e8;
+    border: none;
+    border-radius: 30px;
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+
+/* ----------------------------------------------------
+   BOOKING PAGE
+---------------------------------------------------- */
+.patient-bookings .page-header,
+.patient-book-now .page-header,
+.patient-booking-summary .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 25px 15px 10px;
+    border-bottom: 1px solid #eee;
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.patient-bookings .booking-sub{
+    display: flex;
+    color: black;
+}
+
+.patient-book-now .book-container,
+.patient-booking-summary .summary-container {
+    padding: 18px;
+}
+
+.patient-book-now .caregiver-mini-card,
+.patient-booking-summary .caregiver-mini-card {
+    background: #fff;
+    padding: 15px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
+}
+
+.patient-book-now .rate-box,
+.patient-booking-summary .rate-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    margin-bottom: 24px;
+}
+
+.patient-book-now .select-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 6px 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    margin-bottom: 22px;
+}
+
+.patient-book-now .slot-box {
+    background: #fff;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.patient-book-now .bottom-btn-area,
+.patient-booking-summary .bottom-btn-area {
+    padding: 18px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #eee;
+}
+
+.patient-book-now .btn-continue {
+    width: 100%;
+    padding: 14px;
+    background: #005eff;
+    color: white;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 30px;
+}
+
+/* ---------------------------------------- 
+         Booking Filter
+-----------------------------------------------*/
+/* FILTER CARD WRAPPER */
+.patient-booking-filter .filter-card {
+    background: #fff;
+    padding: 22px;
+    margin: 20px;
+    border-radius: 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+/* SECTION STYLES */
+.patient-booking-filter .filter-section {
+    margin-bottom: 30px;
+}
+
+.patient-booking-filter .filter-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a2b48;
+    margin-bottom: 8px;
+}
+
+/* PAYRATE */
+.patient-booking-filter .payrate-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a2b48;
+    margin-bottom: 10px;
+}
+
+.patient-booking-filter .slider {
+    width: 100%;
+    height: 6px;
+    border-radius: 4px;
+    outline: none;
+    -webkit-appearance: none;
+    background: #ffd9c2;
+}
+
+.patient-booking-filter .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    background: #ff7b39;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* NUMBER OF CHILD */
+.patient-booking-filter .child-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.patient-booking-filter .child-count {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a2b48;
+}
+
+.patient-booking-filter .child-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.patient-booking-filter .circle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: #dfe3eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.patient-booking-filter .plus {
+    background: #0057ff;
+    color: #fff;
+}
+
+/* DATE RANGE */
+.patient-booking-filter .date-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.patient-booking-filter .date-box {
+    width: 50%;
+}
+
+.patient-booking-filter .date-box label {
+    font-size: 13px;
+    color: #1a2b48;
+}
+
+.patient-booking-filter .date-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 10px;
+    border: 1.5px solid #d2d4da;
+    border-radius: 12px;
+    background: white;
+}
+
+.patient-booking-filter .date-input i {
+    color: #7c7f8b;
+    font-size: 16px;
+}
+
+.patient-booking-filter .date-input input {
+    border: none;
+    width: 100%;
+    font-size: 14px;
+}
+
+/* BOTTOM BUTTONS */
+.patient-booking-filter .filter-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 30px 20px;
+}
+
+.patient-booking-filter .clear-btn {
+    flex: 1;
+    background: white;
+    border: 2px solid #dbe1ea;
+    color: #0057ff;
+    font-size: 16px;
+    padding: 14px 0;
+    border-radius: 26px;
+    font-weight: 600;
+}
+
+.patient-booking-filter .apply-btn {
+    flex: 1;
+    background: #0057ff;
+    border: none;
+    color: white;
+    font-size: 16px;
+    padding: 14px 0;
+    border-radius: 26px;
+    font-weight: 600;
+}
+
+
+/* ----------------------------------------------------
+   SUMMARY PAGE
+---------------------------------------------------- */
+.patient-booking-summary .info-card {
+    background: #fff;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.patient-booking-summary .cost-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+}
+
+.patient-booking-summary .two-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.patient-booking-summary .cancel-btn,
+.patient-booking-summary .book-btn {
+    width: 50%;
+    padding: 14px 0;
+    text-align: center;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.patient-booking-summary .cancel-btn {
+    border: 2px solid #005eff;
+    color: #005eff;
+    background: white;
+}
+
+.patient-booking-summary .book-btn {
+    background: #005eff;
+    color: white;
+}
+
+/*--------------------------------------------
+ Current Booking 
+ ------------------------------------------ */
+
+ /* ==========================================================
+   CURRENT BOOKING PAGE (CONFLICT-SAFE VERSION)
+   All styles wrapped inside .current-booking-page
+========================================================== */
+
+.current-booking-page {
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 80px;
+}
+
+/* TOP BAR */
+.current-booking-page .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    background: #fff;
+}
+
+.current-booking-page .top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.current-booking-page .top-right {
+    display: flex;
+    align-items: center;
+}
+
+/* MAIN CONTAINER */
+.current-booking-page .container {
+    padding: 18px 20px 40px;
+}
+
+/* PROFILE CARD */
+.current-booking-page .profile-card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+.current-booking-page .profile-photo {
+    width: 95px;
+    height: 95px;
+    border-radius: 18px;
+    object-fit: cover;
+}
+
+.current-booking-page .job-type {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #6b6b6b;
+    font-weight: 600;
+}
+
+.current-booking-page .name {
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.current-booking-page .rating {
+    margin-top: 8px;
+    font-size: 16px;
+    color: #ffc300;
+}
+
+.current-booking-page .verified {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #009944;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* STATS */
+.current-booking-page .stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 16px;
+}
+
+.current-booking-page .stats .value {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.current-booking-page .stats .label {
+    font-size: 13px;
+    color: #777;
+}
+
+/* BUTTONS */
+.current-booking-page .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.current-booking-page .btn-light {
+    padding: 12px 30px;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.current-booking-page .btn-primary {
+    background: #0057ff;
+    border: none;
+    padding: 14px;
+    border-radius: 26px;
+    color: white;
+    font-weight: 600;
+    margin-top: 16px;
+}
+
+.current-booking-page .full {
+    width: 100%;
+}
+
+/* INFO CARD */
+.current-booking-page .info-card {
+    background: #ffffff;
+    padding: 18px;
+    text-align: center;
+    border-radius: 18px;
+    margin-top: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.current-booking-page .row2 {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.current-booking-page .big {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.current-booking-page .label {
+    font-size: 13px;
+    color: #666;
+}
+
+.current-booking-page .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 20px;
+}
+
+/* NOTES GRID */
+.current-booking-page .note-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.current-booking-page .note-card {
+    background: #fff;
+    padding: 16px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.current-booking-page .note-date {
+    font-size: 13px;
+    color: #999;
+}
+
+.current-booking-page .note-text {
+    font-size: 14px;
+    margin-top: 6px;
+    color: #444;
+}
+
+/* MAP BOX */
+.current-booking-page .map-box {
+    margin-top: 14px;
+}
+
+.current-booking-page .map {
+    width: 100%;
+    border-radius: 18px;
+}
+
+/* STAR RATING */
+.current-booking-page .stars {
+    font-size: 20px;
+    margin-top: 12px;
+}
+
+/* REVIEW BOX */
+.current-booking-page .review-box {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    height: 120px;
+    border-radius: 14px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}

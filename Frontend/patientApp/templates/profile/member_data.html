@@ -1,0 +1,194 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+body {
+    font-family: "Inter", sans-serif;
+    background: #fff;
+}
+
+/* ===== MAIN WRAPPER ===== */
+.member-container {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 22px 20px 150px;
+}
+
+/* Desktop center */
+@media (min-width: 900px) {
+    .member-container {
+        max-width: 520px;
+        padding-top: 40px;
+    }
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.top-bar h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* ===== PROFILE IMAGE ===== */
+.profile-img-box {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 25px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.profile-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ===== DATA CARD ===== */
+.data-card {
+    background: #fff;
+    padding: 16px 18px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0px 4px 14px rgba(0,0,0,0.06);
+}
+
+.data-title {
+    font-size: 13px;
+    color: #6e7a87;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.data-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+    line-height: 22px;
+}
+
+/* ===== BOTTOM BUTTON BAR ===== */
+.bottom-fixed-bar {
+    position: fixed;
+    bottom: 60px;
+    left: 0;
+    width: 90%;
+    padding: 18px 22px calc(env(safe-area-inset-bottom) + 22px);
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+@media (min-width: 900px) {
+    .bottom-fixed-bar {
+        justify-content: center;
+    }
+    .delete-btn, .edit-btn {
+        max-width: 230px;
+    }
+}
+
+/* DELETE BUTTON (Orange border) */
+.delete-btn {
+    flex: 1;
+    border: 2px solid #ff7a32;
+    background: #fff;
+    color: #ff7a32;
+    padding: 14px 0;
+    border-radius: 32px;
+    font-size: 16px;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* EDIT BUTTON (Blue fill) */
+.edit-btn {
+    flex: 1;
+    border: none;
+    background: #0047c3;
+    color: #fff;
+    padding: 14px 0;
+    border-radius: 32px;
+    font-size: 16px;
+    text-align: center;
+    cursor: pointer;
+}
+</style>
+
+
+<div class="member-container">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <span style="font-size:20px; cursor:pointer;" onclick="history.back()">&#8592;</span>
+        <h3>Member</h3>
+    </div>
+
+    <!-- PROFILE IMAGE -->
+    <div class="profile-img-box">
+        <img src="/static/member.jpg">
+    </div>
+
+    <!-- NAME -->
+    <div class="data-card">
+        <div class="data-title">Name</div>
+        <div class="data-value">Kane William</div>
+    </div>
+
+    <!-- AGE -->
+    <div class="data-card">
+        <div class="data-title">Age</div>
+        <div class="data-value">5 Yrs</div>
+    </div>
+
+    <!-- MOBILE -->
+    <div class="data-card">
+        <div class="data-title">Mobile number</div>
+        <div class="data-value">8460333333</div>
+    </div>
+
+    <!-- EMERGENCY MOBILE -->
+    <div class="data-card">
+        <div class="data-title">Emergency mobile number</div>
+        <div class="data-value">8460333333</div>
+    </div>
+
+    <!-- GENDER -->
+    <div class="data-card">
+        <div class="data-title">Gender</div>
+        <div class="data-value">Male</div>
+    </div>
+
+    <!-- DOB -->
+    <div class="data-card">
+        <div class="data-title">Date of Birth</div>
+        <div class="data-value">Jan 24th 1997</div>
+    </div>
+
+    <!-- ADDRESS -->
+    <div class="data-card">
+        <div class="data-title">Address</div>
+        <div class="data-value">
+            31, Xavir Colony, Akhbar nagar,<br>
+            Ahemdabad, Gujarat-382732
+        </div>
+    </div>
+
+</div>
+
+<!-- BOTTOM BUTTONS -->
+<div class="bottom-fixed-bar">
+    <button class="delete-btn">Delete</button>
+    <button class="edit-btn">Edit</button>
+</div>
+
+{% endblock %}

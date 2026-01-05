@@ -1,0 +1,171 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+/* --- CONTAINER --- */
+.page-container {
+    padding: 16px;
+    font-family: "Inter", sans-serif;
+}
+
+/* --- HEADER --- */
+.header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.header i {
+    font-size: 18px;
+}
+
+/* --- CONDITION CARD LIST --- */
+.condition-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 18px 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+}
+
+.condition-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #f3f3f3;
+}
+
+.condition-item:last-child {
+    border-bottom: none;
+}
+
+.condition-item i {
+    font-size: 18px;
+    color: #32c671;
+    margin-right: 12px;
+}
+
+.condition-text {
+    flex: 1;
+    font-size: 15px;
+}
+
+.delete-btn i {
+    color: #aaa;
+    font-size: 16px;
+}
+
+/* --- INPUT AREA (NOT FIXED!) --- */
+.input-area {
+    margin-top: 30px;
+}
+
+.input-area label {
+    font-size: 14px;
+    color: #666;
+}
+
+.input-box {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #ddd;
+    padding: 10px 12px;
+}
+
+.input-box input {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-size: 14px;
+}
+
+.add-btn {
+    background: #fff;
+    border: 1px solid #ddd;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* --- BOTTOM BUTTONS --- */
+.bottom-buttons {
+    margin-top: 30px;
+    display: flex;
+    gap: 12px;
+}
+
+.cancel-btn,
+.save-btn {
+    flex: 1;
+    padding: 14px 0;
+    font-size: 16px;
+    border-radius: 28px;
+    text-align: center;
+    border: none;
+}
+
+.cancel-btn {
+    border: 2px solid #0d47a1;
+    background: #fff;
+    color: #0d47a1;
+}
+
+.save-btn {
+    background: #0d47a1;
+    color: #fff;
+}
+
+</style>
+
+
+<div class="page-container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <a href="{{ url_for('profile') }}">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <h3>My condition</h3>
+    </div>
+
+    <!-- CONDITION CARD -->
+    <div class="condition-card">
+        {% for item in conditions %}
+        <div class="condition-item">
+            <i class="fas fa-check-circle"></i>
+            <div class="condition-text">{{ item }}</div>
+            <a class="delete-btn"><i class="fas fa-trash"></i></a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- FORM wraps input and buttons -->
+    <form method="POST" action="{{ url_for('my_condition') }}">
+        <div class="input-area">
+            <label>Add condition</label>
+
+            <div class="input-box">
+                <input type="text" name="condition_input" placeholder="Enter condition" required>
+                <button type="submit" class="add-btn">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTTOM BUTTONS -->
+        <div class="bottom-buttons">
+            <a href="{{ url_for('profile') }}" class="cancel-btn">Cancel</a>
+            <button type="submit" class="save-btn">Save</button>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

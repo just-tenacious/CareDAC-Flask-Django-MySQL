@@ -1,0 +1,623 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav=false %}
+
+{% block content %}
+
+<style>
+body {
+    font-family: "Inter", sans-serif;
+    background: #fff;
+}
+
+/* WRAPPER */
+.page-container {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 30px 20px 150px;
+    min-height: 100vh;
+}
+
+@media (min-width: 900px) {
+    .page-container {
+        max-width: 520px;
+        padding-top: 50px;
+    }
+}
+
+/* TITLES */
+.title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: #6b7280;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.separator {
+    width: 100%;
+    height: 1px;
+    background: #e5e7eb;
+    margin-bottom: 28px;
+}
+
+.label {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #374151;
+}
+
+/* UPLOAD BOX */
+.upload-box {
+    width: 100%;
+    border: 1.5px solid #cfd5e0;
+    border-radius: 14px;
+    padding: 15px 18px;
+    margin-bottom: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    background: #fff;
+    transition: all 0.3s ease;
+}
+
+.upload-box.uploading {
+    border-color: #0047c3;
+    background: #f0f7ff;
+}
+
+.upload-box.success {
+    border-color: #22c55e;
+    background: #f0fdf4;
+}
+
+.upload-box.error {
+    border-color: #dc2626;
+    background: #fef2f2;
+}
+
+.upload-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.file-name {
+    font-size: 14px;
+    color: #374151;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+}
+
+.file-name.placeholder {
+    color: #9ca3af;
+}
+
+.upload-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.upload-btn {
+    background: none;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0047c3;
+    cursor: pointer;
+    padding: 5px 10px;
+}
+
+.upload-btn:disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.view-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: #0047c3;
+    cursor: pointer;
+    padding: 5px;
+    display: none;
+}
+
+.view-btn.show {
+    display: inline-block;
+}
+
+.upload-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #e5e7eb;
+    border-top-color: #0047c3;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+}
+
+.upload-spinner.show {
+    display: block;
+}
+
+.upload-check {
+    color: #22c55e;
+    font-size: 18px;
+    display: none;
+}
+
+.upload-check.show {
+    display: block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* NEXT BUTTON */
+.next-btn {
+    width: 100%;
+    background: #0047c3;
+    color: white;
+    padding: 16px 0;
+    border-radius: 32px;
+    border: none;
+    font-size: 17px;
+    margin-top: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.next-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (min-width: 900px) {
+    .next-btn {
+        max-width: 300px;
+        margin: 25px auto 0;
+        display: flex;
+    }
+}
+
+/* Hidden file input */
+.hidden-input {
+    display: none;
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 16px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 80vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.modal-body {
+    padding: 20px;
+    overflow: auto;
+    text-align: center;
+}
+
+.modal-body img {
+    max-width: 100%;
+    max-height: 60vh;
+    border-radius: 8px;
+}
+
+.modal-body iframe {
+    width: 100%;
+    height: 60vh;
+    border: none;
+    border-radius: 8px;
+}
+
+.modal-body .no-preview {
+    padding: 40px;
+    color: #6b7280;
+}
+
+.modal-body .no-preview i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1f2937;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1001;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.toast.success { background: #059669; }
+.toast.error { background: #dc2626; }
+</style>
+
+<div class="page-container">
+
+    <div class="title">Background check</div>
+    <div class="subtitle">
+        Give us some of your document we will check your profile and submit your background check badge
+    </div>
+    <div class="separator"></div>
+
+    <!-- COVID -->
+    <div class="label">COVID-19 Compliance</div>
+    <div class="upload-box" id="box_covid">
+        <div class="upload-left">
+            <span class="file-name placeholder" id="label_covid">No file selected</span>
+        </div>
+        <div class="upload-right">
+            <div class="upload-spinner" id="spinner_covid"></div>
+            <span class="upload-check" id="check_covid">✓</span>
+            <button class="view-btn" id="view_covid" onclick="viewDocument('covid')" title="View">👁</button>
+            <button class="upload-btn" id="btn_covid" onclick="triggerUpload('covid')">Upload</button>
+        </div>
+        <input type="file" id="input_covid" class="hidden-input" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" onchange="handleUpload('covid', this)">
+    </div>
+
+    <!-- First Aid -->
+    <div class="label">First Aid Certification</div>
+    <div class="upload-box" id="box_firstaid">
+        <div class="upload-left">
+            <span class="file-name placeholder" id="label_firstaid">No file selected</span>
+        </div>
+        <div class="upload-right">
+            <div class="upload-spinner" id="spinner_firstaid"></div>
+            <span class="upload-check" id="check_firstaid">✓</span>
+            <button class="view-btn" id="view_firstaid" onclick="viewDocument('firstaid')" title="View">👁</button>
+            <button class="upload-btn" id="btn_firstaid" onclick="triggerUpload('firstaid')">Upload</button>
+        </div>
+        <input type="file" id="input_firstaid" class="hidden-input" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" onchange="handleUpload('firstaid', this)">
+    </div>
+
+    <!-- NDIS -->
+    <div class="label">NDIS Worker Check (NDISWC)</div>
+    <div class="upload-box" id="box_ndis">
+        <div class="upload-left">
+            <span class="file-name placeholder" id="label_ndis">No file selected</span>
+        </div>
+        <div class="upload-right">
+            <div class="upload-spinner" id="spinner_ndis"></div>
+            <span class="upload-check" id="check_ndis">✓</span>
+            <button class="view-btn" id="view_ndis" onclick="viewDocument('ndis')" title="View">👁</button>
+            <button class="upload-btn" id="btn_ndis" onclick="triggerUpload('ndis')">Upload</button>
+        </div>
+        <input type="file" id="input_ndis" class="hidden-input" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" onchange="handleUpload('ndis', this)">
+    </div>
+
+    <!-- Police -->
+    <div class="label">Police Check</div>
+    <div class="upload-box" id="box_police">
+        <div class="upload-left">
+            <span class="file-name placeholder" id="label_police">No file selected</span>
+        </div>
+        <div class="upload-right">
+            <div class="upload-spinner" id="spinner_police"></div>
+            <span class="upload-check" id="check_police">✓</span>
+            <button class="view-btn" id="view_police" onclick="viewDocument('police')" title="View">👁</button>
+            <button class="upload-btn" id="btn_police" onclick="triggerUpload('police')">Upload</button>
+        </div>
+        <input type="file" id="input_police" class="hidden-input" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" onchange="handleUpload('police', this)">
+    </div>
+
+    <!-- Working With Child -->
+    <div class="label">Working With Child Check</div>
+    <div class="upload-box" id="box_child">
+        <div class="upload-left">
+            <span class="file-name placeholder" id="label_child">No file selected</span>
+        </div>
+        <div class="upload-right">
+            <div class="upload-spinner" id="spinner_child"></div>
+            <span class="upload-check" id="check_child">✓</span>
+            <button class="view-btn" id="view_child" onclick="viewDocument('child')" title="View">👁</button>
+            <button class="upload-btn" id="btn_child" onclick="triggerUpload('child')">Upload</button>
+        </div>
+        <input type="file" id="input_child" class="hidden-input" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" onchange="handleUpload('child', this)">
+    </div>
+
+    <!-- Visa -->
+    <div class="label">Visa Documentation</div>
+    <div class="upload-box" id="box_visa">
+        <div class="upload-left">
+            <span class="file-name placeholder" id="label_visa">No file selected</span>
+        </div>
+        <div class="upload-right">
+            <div class="upload-spinner" id="spinner_visa"></div>
+            <span class="upload-check" id="check_visa">✓</span>
+            <button class="view-btn" id="view_visa" onclick="viewDocument('visa')" title="View">👁</button>
+            <button class="upload-btn" id="btn_visa" onclick="triggerUpload('visa')">Upload</button>
+        </div>
+        <input type="file" id="input_visa" class="hidden-input" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" onchange="handleUpload('visa', this)">
+    </div>
+
+    <!-- NEXT -->
+    <button class="next-btn" id="nextBtn" onclick="goToNext()">Next</button>
+
+</div>
+
+<!-- View Document Modal -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-title" id="modalTitle">View Document</span>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Content will be inserted here -->
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Store uploaded document URLs
+const uploadedDocs = {};
+
+// Load existing documents on page load
+document.addEventListener('DOMContentLoaded', function() {
+    checkExistingDocuments();
+});
+
+function checkExistingDocuments() {
+    fetch('/api/check-documents-status')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.status) {
+                for (const [docType, isUploaded] of Object.entries(data.status)) {
+                    if (isUploaded && data.urls[docType]) {
+                        uploadedDocs[docType] = data.urls[docType];
+                        showUploadSuccess(docType, 'Previously uploaded');
+                    }
+                }
+            }
+        })
+        .catch(error => console.log('No existing documents'));
+}
+
+function triggerUpload(id) {
+    document.getElementById('input_' + id).click();
+}
+
+function handleUpload(docType, input) {
+    if (!input.files || input.files.length === 0) return;
+    
+    const file = input.files[0];
+    const fileName = file.name;
+    
+    // Show uploading state
+    showUploading(docType, fileName);
+    
+    // Create form data
+    const formData = new FormData();
+    formData.append('doc_type', docType);
+    formData.append('file', file);
+    
+    // Upload to Django
+    fetch('/api/upload-document', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            uploadedDocs[docType] = data.file_url;
+            showUploadSuccess(docType, fileName);
+            showToast('Document uploaded successfully!', 'success');
+        } else {
+            showUploadError(docType, data.message);
+            showToast(data.message || 'Upload failed', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Upload error:', error);
+        showUploadError(docType, 'Network error');
+        showToast('Network error. Please try again.', 'error');
+    });
+}
+
+function showUploading(docType, fileName) {
+    const box = document.getElementById('box_' + docType);
+    const label = document.getElementById('label_' + docType);
+    const spinner = document.getElementById('spinner_' + docType);
+    const check = document.getElementById('check_' + docType);
+    const viewBtn = document.getElementById('view_' + docType);
+    const uploadBtn = document.getElementById('btn_' + docType);
+    
+    box.className = 'upload-box uploading';
+    label.textContent = fileName;
+    label.classList.remove('placeholder');
+    spinner.classList.add('show');
+    check.classList.remove('show');
+    viewBtn.classList.remove('show');
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = 'Uploading...';
+}
+
+function showUploadSuccess(docType, fileName) {
+    const box = document.getElementById('box_' + docType);
+    const label = document.getElementById('label_' + docType);
+    const spinner = document.getElementById('spinner_' + docType);
+    const check = document.getElementById('check_' + docType);
+    const viewBtn = document.getElementById('view_' + docType);
+    const uploadBtn = document.getElementById('btn_' + docType);
+    
+    box.className = 'upload-box success';
+    label.textContent = fileName;
+    label.classList.remove('placeholder');
+    spinner.classList.remove('show');
+    check.classList.add('show');
+    viewBtn.classList.add('show');
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = 'Replace';
+}
+
+function showUploadError(docType, message) {
+    const box = document.getElementById('box_' + docType);
+    const label = document.getElementById('label_' + docType);
+    const spinner = document.getElementById('spinner_' + docType);
+    const check = document.getElementById('check_' + docType);
+    const viewBtn = document.getElementById('view_' + docType);
+    const uploadBtn = document.getElementById('btn_' + docType);
+    
+    box.className = 'upload-box error';
+    label.textContent = message || 'Upload failed';
+    spinner.classList.remove('show');
+    check.classList.remove('show');
+    viewBtn.classList.remove('show');
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = 'Retry';
+    
+    // Reset after 3 seconds
+    setTimeout(() => {
+        box.className = 'upload-box';
+        label.textContent = 'No file selected';
+        label.classList.add('placeholder');
+        uploadBtn.textContent = 'Upload';
+    }, 3000);
+}
+
+function viewDocument(docType) {
+    const fileUrl = uploadedDocs[docType];
+    if (!fileUrl) {
+        showToast('Document not available', 'error');
+        return;
+    }
+    
+    const modal = document.getElementById('viewModal');
+    const modalBody = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalTitle');
+    
+    // Determine file type
+    const ext = fileUrl.split('.').pop().toLowerCase();
+    const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+    const isPDF = ext === 'pdf';
+    
+    modalTitle.textContent = docType.charAt(0).toUpperCase() + docType.slice(1) + ' Document';
+    
+    if (isImage) {
+        modalBody.innerHTML = `<img src="${fileUrl}" alt="Document" onerror="this.parentElement.innerHTML='<div class=\\'no-preview\\'><i>📄</i>Cannot load image</div>'">`;
+    } else if (isPDF) {
+        modalBody.innerHTML = `<iframe src="${fileUrl}" title="PDF Document"></iframe>`;
+    } else {
+        modalBody.innerHTML = `
+            <div class="no-preview">
+                <i>📄</i>
+                <p>Preview not available for this file type.</p>
+                <a href="${fileUrl}" target="_blank" style="color: #0047c3; text-decoration: underline;">Open in new tab</a>
+            </div>
+        `;
+    }
+    
+    modal.classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('viewModal').classList.remove('show');
+}
+
+function goToNext() {
+    // Optional: Check if at least some documents are uploaded
+    // For now, just navigate to next page
+    window.location.href = '/qa-register';
+}
+
+function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// Close modal on overlay click
+document.getElementById('viewModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+});
+</script>
+
+{% endblock %}

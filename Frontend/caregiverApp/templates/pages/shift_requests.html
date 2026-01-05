@@ -1,0 +1,256 @@
+{% extends "layout.html" %}
+
+{% block title %}Shift Request{% endblock %}
+
+{% block content %}
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+  }
+
+  header h1 {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .shift-info {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  }
+
+  .user-profile {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .profile-pic {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 20px;
+  }
+
+  .user-details p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #333;
+  }
+
+  .chat-btn {
+    background-color: #4e79ae;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-left: auto;
+  }
+
+  .condition, .special-needs, .shift-details {
+    margin-bottom: 20px;
+  }
+
+  .condition ul,
+  .special-needs ul {
+    list-style-type: none;
+  }
+
+  h2 {
+    color: #333;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .condition li,
+  .special-needs li {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 5px;
+  }
+
+  .shift-details p {
+    font-size: 14px;
+    color: #333;
+  }
+
+  #map {
+    height: 200px;
+    width: 100%;
+    margin-bottom: 20px;
+    border-radius: 8px;
+  }
+
+  .location {
+    margin-bottom: 20px;
+  }
+
+  .directions-btn {
+    background-color: #ff8c00;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .action-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+  }
+
+  .reject-btn, .accept-btn {
+    padding: 15px 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 48%;
+  }
+
+  .reject-btn {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+  }
+
+  .accept-btn {
+    background-color: #27ae60;
+    color: white;
+    border: none;
+  }
+ .back-btn{
+    cursor: pointer;
+ }
+  /* Mobile View */
+  @media (max-width: 768px) {
+    header h1 {
+      font-size: 18px;
+    }
+
+    .shift-info {
+      padding: 15px;
+    }
+
+    .user-profile {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .profile-pic {
+      margin-bottom: 10px;
+    }
+
+    .chat-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .action-buttons {
+      flex-direction: column;
+    }
+
+    .reject-btn, .accept-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .directions-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+  }
+</style>
+
+<div class="container">
+  <header>
+    <i class="fas fa-chevron-left back-btn" onclick="history.back()"></i>   
+    <h1>Shift Request</h1>
+  </header>
+
+  <div class="shift-info">
+    <div class="user-profile">
+      <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Profile" class="profile-pic">
+      <div class="user-details">
+        <p class="name">James Hall</p>
+        <p>+91 987654322 | abc@gmail.com</p>
+        <p>Date of Birth: Jan 24th, 1997</p>
+        <p>Emergency Contact: +91 987654322</p>
+      </div>
+      <button class="chat-btn">Chat</button>
+    </div>
+
+    <div class="condition">
+      <h2>Condition</h2>
+      <ul>
+        <li>Improvement of Health Fitness ✔</li>
+        <li>Covid-19 Recovery ✔</li>
+      </ul>
+    </div>
+
+    <div class="special-needs">
+      <h2>Special Needs</h2>
+      <ul>
+        <li>Bathing</li>
+        <li>Walk on morning</li>
+        <li>Personal care</li>
+      </ul>
+    </div>
+
+    <div class="shift-details">
+      <p><strong>Shift Date:</strong> Oct 17, 2023</p>
+      <p><strong>Shift Time:</strong> 1:55 am</p>
+      <p><strong>Hours:</strong> 5hr</p>
+      <p><strong>Payment:</strong> $30</p>
+    </div>
+
+    
+    <div class="location">
+        <p>2323 Dancing Dove Lane, Long Island City, NY 11101</p>
+        <p>2.7 km from you</p>
+        <div id="map" class="map"></div>
+      <button class="directions-btn">Get Directions</button>
+    </div>
+
+    <div class="action-buttons">
+      <button class="reject-btn">Reject</button>
+      <button class="accept-btn">Accept</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initMap() {
+    const location = { lat: 40.745, lng: -73.987 }; // Coordinates for the map
+    const map = new google.maps.Map(document.getElementById('map'), {
+      zoom: 14,
+      center: location,
+    });
+    new google.maps.Marker({
+      position: location,
+      map: map,
+    });
+  }
+</script>
+
+{% endblock %}

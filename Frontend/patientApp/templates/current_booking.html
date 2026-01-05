@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+{% block page_class %}patient-current-booking{% endblock %}
+{%set show_bottom_nav = false%}
+{% block title %}Current Booking{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/current_booking.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="current-booking-page">
+    
+    <div class="top-bar">
+        <div class="top-left">
+            <a href="{{ url_for('home') }}">
+                <svg width="24" height="24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+      </a>
+      <span>Current Booking</span>
+    </div>
+    
+    <div class="top-right">
+        <svg width="20" height="20">
+            <circle cx="10" cy="10" r="3" fill="#000"/>
+        </svg>
+    </div>
+</div>
+
+
+<div class="container">
+    
+    <!-- Profile Card -->
+    <div class="profile-card">
+        
+        <img src="{{ url_for('static', filename='uploads/profile-demo.png') }}" class="profile-photo">
+        
+        <p class="job-type">PART-TIME</p>
+        <p class="name">Paula Mora</p>
+        
+        <div class="rating">
+            ⭐⭐⭐⭐⭐ <span>(5)</span>
+        </div>
+        
+        <div class="verified">
+            <svg width="16" height="16" fill="#0BA360"><circle cx="8" cy="8" r="8"/></svg>
+            <span>Background check done</span>
+        </div>
+        
+        <div class="stats">
+            <div>
+                <p class="value">$59</p>
+                <p class="label">Hourly rate</p>
+      </div>
+      <div>
+          <p class="value">5</p>
+          <p class="label">Years exp.</p>
+        </div>
+    </div>
+    
+    <div class="btn-row">
+        <button class="btn-light">Call</button>
+        <button class="btn-light">Chat</button>
+    </div>
+    
+    <button class="btn-primary full">Make Payment</button>
+</div>
+
+<!-- Booking Info -->
+<div class="info-card">
+    <div class="row2">
+        <div>
+            <p class="big">Booking date</p>
+            <p class="label">Oct 17, 2023</p>
+        </div>
+        <div>
+        <p class="big">Booking Time</p>
+        <p class="label">1:55 am</p>
+    </div>
+</div>
+</div>
+
+<!-- Booked For -->
+<div class="info-card">
+    <p class="section-title">Booked for</p>
+    
+    <p class="sub">Stephanie Sharkey</p> <br/>
+    
+    <div class="row2 spaced">
+        <div>
+            <p class="big">Age</p>
+            <p class="label">3Yrs</p>
+        </div>
+        <div>
+            <p class="big">Gender</p>
+            <p class="label">Male</p>
+        </div>
+        <div>
+            <p class="big">Amount</p>
+            <p class="label orange">$15/hr</p>
+        </div>
+    </div>
+</div>
+
+<!-- Notes -->
+<p class="section-title">Notes from Paula</p>
+
+  <div class="note-grid">
+      <div class="note-card">
+          <p class="note-date">Date Nov 1, 2023 3:10 pm</p>
+          <p class="note-text">
+              Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie,
+              nec tincidunt ex ullamcorper.
+            </p>
+        </div>
+        
+    <div class="note-card">
+        <p class="note-date">Date Nov 2, 2023 3:10 pm</p>
+        <p class="note-text">
+            Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+        </p>
+    </div>
+</div>
+
+<!-- Location -->
+<p class="section-title">Location of Paula</p>
+
+<div class="map-box">
+    <iframe 
+        width="100%" 
+        height="240" 
+        frameborder="0" 
+        style="border:0; border-radius: 14px;"
+        src="https://www.google.com/maps/embed/v1/place?key={{ GOOGLE_MAPS_API_KEY }}&q={{ babysitter_lat }},{{ babysitter_lng }}"
+        allowfullscreen>
+    </iframe>
+
+</div>
+
+<!-- Review -->
+<p class="section-title">Give review to Paula</p>
+
+<div class="stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+
+<p class="big">Write review</p>
+
+<textarea class="review-box" placeholder="Enter review..."></textarea>
+
+<button class="btn-primary full">Submit</button>
+
+<br><br>
+</div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual envs
+venv/
+env/
+.venv/
+
+# Secrets
+.env
+
+# Django
+db.sqlite3
+media/
+
+# Flask
+instance/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# md files
+*.md
+
+test_*.py

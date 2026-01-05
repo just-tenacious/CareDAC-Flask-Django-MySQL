@@ -1,0 +1,309 @@
+{% extends "layout.html" %}
+
+{% block title %}Previous Booking Details{% endblock %}
+{% block page_class %}patient-previous-booking{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: #f6f8fb;
+        font-family: "Inter", sans-serif;
+        padding-bottom: 60px;
+    }
+
+    /* ----------- TOP NAV ----------- */
+    .top-nav {
+        display: flex;
+        align-items: center;
+        padding: 22px 18px 10px 18px;
+        background: #fff;
+    }
+    .back-btn {
+        font-size: 24px;
+        text-decoration: none;
+        color: #000;
+        margin-right: 10px;
+        font-weight: 300;
+    }
+    .nav-title {
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    /* ----------- CARD BASE ----------- */
+    .card {
+        background: #fff;
+        padding: 22px;
+        border-radius: 18px;
+        margin: 14px 16px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* ----------- PROFILE CARD ----------- */
+    .profile-card {
+        text-align: center;
+        padding-top: 28px;
+    }
+    .profile-img {
+        width: 92px;
+        height: 92px;
+        border-radius: 18px;
+        object-fit: cover;
+    }
+    .role {
+        margin-top: 10px;
+        font-size: 13px;
+        color: #7b7b7b;
+        letter-spacing: 0.3px;
+    }
+    .name {
+        font-size: 21px;
+        font-weight: 600;
+        margin: 6px 0;
+    }
+    .rating {
+        font-size: 18px;
+        margin-top: 4px;
+    }
+    .rating .rate-count {
+        font-size: 16px;
+        margin-left: 4px;
+        color: #444;
+    }
+    .verification {
+        font-size: 14px;
+        color: #2e8c43;
+        margin-top: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .verification .icon {
+        background: #2e8c43;
+        padding: 3px 5px;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 11px;
+    }
+
+    /* ----------- PROFILE INFO ROW ----------- */
+    .info-row {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 26px;
+        
+    }
+    .info-row h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+    }
+    .info-row p {
+        margin-top: 4px;
+        font-size: 13px;
+        color: #777;
+    }
+
+    /* ----------- PAYMENT ----------- */
+    .payment-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .payment-card h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .amount {
+        font-size: 16px;
+        font-weight: 600;
+        color: #000;
+    }
+
+    /* ----------- BOOKING DETAILS ----------- */
+    .card .two-col{
+        display:flex;
+        justify-content:space-between;
+    }
+    .two-col, .three-col {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 12px;
+    }
+    .two-col h4, .three-col h4 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #8a8a8a;
+        margin-bottom: 4px;
+    }
+    .two-col p, .three-col p {
+        font-size: 14px;
+        color: #000;
+    }
+    .orange {
+        color: #ff7b28;
+    }
+    .child {
+        margin-top: 4px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    /* ----------- NOTES ----------- */
+    .note-box {
+        background: #f3f5f7;
+        padding: 16px;
+        border-radius: 14px;
+        margin-top: 14px;
+    }
+    .note-box .date {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .note-box .note-text {
+        font-size: 14px;
+        line-height: 1.45;
+        color: #444;
+    }
+
+    /* ----------- REVIEW ----------- */
+    .stars {
+        font-size: 28px;
+        letter-spacing: 3px;
+        margin: 10px 0 14px 0;
+    }
+    textarea {
+        width: 100%;
+        border: 1px solid #cfcfcf;
+        border-radius: 14px;
+        padding: 12px;
+        margin-top: 10px;
+    }
+    .submit-btn {
+        width: 100%;
+        margin-top: 14px;
+        padding: 14px;
+        border-radius: 24px;
+        background: #005ad8;
+        color: #fff;
+        border: none;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    /* ----------- REBOOK BUTTON ----------- */
+    .rebook-btn {
+        width: 90%;
+        margin: 18px auto 40px auto;
+        display: block;
+        padding: 16px;
+        background: #0056d8;
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        font-size: 18px;
+        font-weight: 600;
+        text-align: center;
+    }
+</style>
+
+<!-- ---------- PAGE CONTENT ---------- -->
+<div class="top-nav">
+    <a href="{{url_for('bookings')}}" class="back-btn">←</a>
+    <span class="nav-title">Previous Booking</span>
+</div>
+
+<div class="card profile-card">
+    <img src="{{ url_for('static', filename='uploads/profile.png') }}" class="profile-img">
+
+    <p class="role">PART- TIME</p>
+    <h2 class="name">Paula Mora</h2>
+
+    <div class="rating">
+        ⭐⭐⭐⭐⭐ <span class="rate-count">(5)</span>
+    </div>
+
+    <div class="verification">
+        <span class="icon">✔</span> Background check done
+    </div>
+
+    <div class="info-row">
+        <div>
+            <h3>$59</h3>
+            <p>Hourly rate</p>
+        </div>
+        <div>
+            <h3>5</h3>
+            <p>Years exp.</p>
+        </div>
+    </div>
+</div>
+
+<div class="card payment-card">
+    <h3>Payment</h3>
+    <span class="amount">$4,584.43</span>
+</div>
+
+<div class="card booking-card">
+    <div class="two-col">
+        <div>
+            <h4>Booking date</h4>
+            <p>Oct 17, 2023</p>
+        </div>
+        <div>
+            <h4>Booking Time</h4>
+            <p>1:55 am</p>
+        </div>
+    </div>
+</div>
+
+<div class="card booked-card">
+    <h3 style="font-size:16px;font-weight:600;">Booked for</h3>
+    <p class="child">Stephanie Sharkey</p>
+
+    <div class="three-col">
+        <div>
+            <h4>Age</h4>
+            <p>3Yrs</p>
+        </div>
+        <div>
+            <h4>Gender</h4>
+            <p>Male</p>
+        </div>
+        <div>
+            <h4>Amount</h4>
+            <p class="orange">$15/hr</p>
+        </div>
+    </div>
+</div>
+
+<div class="card notes-card">
+    <h3 style="font-size:16px;font-weight:600;">Notes from Paula</h3>
+
+    <div class="note-box">
+        <p class="date">Date — Nov 1, 2023 3:10 pm</p>
+        <p class="note-text">
+            Donec dictum tristique porta. Etiam convallis lorem lobortis nulla 
+            molestie, nec tincidunt ex ullamcorper. Quisque ultrices lobortis 
+            elit sed euismod. Duis in ultrices dolor, ac rhoncus.
+        </p>
+    </div>
+</div>
+
+<div class="card review-card">
+    <h3 style="font-size:16px;font-weight:600;">Give review to Paula</h3>
+
+    <div class="stars">⭐⭐⭐☆☆</div>
+
+    <label style="font-size:14px;color:#666;">Write review</label>
+    <textarea rows="4" placeholder="Enter review..."></textarea>
+
+    <button class="submit-btn">Submit</button>
+</div>
+
+<button class="rebook-btn">Re Book</button>
+
+{% endblock %}

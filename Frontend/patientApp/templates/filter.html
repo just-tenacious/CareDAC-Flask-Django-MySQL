@@ -1,0 +1,979 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav = false %}
+{% block page_class %}patient-filter{% endblock %}
+
+{% block content %}
+<style>
+    .pill.active {
+        background: #fc9255 !important;
+        color: white !important;
+        border-color: #fc9255 !important;
+    }
+
+    .rating-star.active {
+        background: #ffc107;
+        color: white;
+    }
+
+    /* Additional styling for better UX */
+    .filter-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px;
+        background: #fff;
+        border-bottom: 1px solid #eee;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .filter-header h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .back-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f5f5f5;
+        color: #333;
+        text-decoration: none;
+    }
+
+    .clear-filter-tag {
+        background: none;
+        border: none;
+        color: #fc9255;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .filter-wrapper {
+        padding: 16px;
+        padding-bottom: 100px;
+    }
+
+    .filter-section {
+        margin-bottom: 24px;
+    }
+
+    .section-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .filter-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 24px 0 16px;
+        color: #1a1a2e;
+    }
+
+    .dropdown-box select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        font-size: 14px;
+        background: #fff;
+        cursor: pointer;
+    }
+
+    .card-box {
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+    }
+
+    .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .payrate-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: #fc9255;
+        margin-bottom: 12px;
+    }
+
+    .slider-area {
+        position: relative;
+        height: 40px;
+    }
+
+    .slider-area input[type="range"] {
+        width: 100%;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        -webkit-appearance: none;
+        background: transparent;
+        pointer-events: none;
+    }
+
+    .slider-area input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        background: #fc9255;
+        border-radius: 50%;
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .slider-area input[type="range"]::-webkit-slider-runnable-track {
+        height: 4px;
+        background: #ddd;
+        border-radius: 2px;
+    }
+
+    .child-counter {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f8f9fa;
+        padding: 12px 16px;
+        border-radius: 12px;
+    }
+
+    .count-text {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .counter-btns {
+        display: flex;
+        gap: 8px;
+    }
+
+    .counter-btn {
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 50%;
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .counter-btn.minus {
+        background: #f0f0f0;
+        color: #666;
+    }
+
+    .counter-btn.plus {
+        background: #fc9255;
+        color: white;
+    }
+
+    .date-range {
+        display: flex;
+        gap: 12px;
+    }
+
+    .date-input {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .date-input i {
+        color: #666;
+    }
+
+    .date-input input {
+        border: none;
+        background: transparent;
+        font-size: 14px;
+        width: 100%;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .rating-star {
+        padding: 8px 16px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.2s;
+    }
+
+    .rating-star i {
+        color: #ffc107;
+    }
+
+    .rating-star.active {
+        background: #ffc107;
+        border-color: #ffc107;
+        color: white;
+    }
+
+    .rating-star.active i {
+        color: white;
+    }
+
+    .checkbox-list {
+        background: #f8f9fa;
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .checkbox-list label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .checkbox-list input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #fc9255;
+    }
+
+    .pill-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .pill {
+        padding: 8px 16px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+
+    .pill:hover {
+        border-color: #fc9255;
+    }
+
+    .filter-actions-fixed {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        gap: 12px;
+        padding: 16px;
+        background: #fff;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 100;
+    }
+
+    .btn-clear {
+        flex: 1;
+        padding: 14px;
+        border: 2px solid #fc9255;
+        border-radius: 30px;
+        background: #fff;
+        color: #fc9255;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-apply {
+        flex: 2;
+        padding: 14px;
+        border: none;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #fc9255, #f97316);
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-apply:hover {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+    }
+
+    /* Active filter count badge */
+    .filter-count {
+        background: #fc9255;
+        color: white;
+        font-size: 12px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        margin-left: 8px;
+    }
+</style>
+
+<div class="filter-header">
+    <a href="{{ url_for('home') }}" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+
+    <h2>Filter <span id="filterCount" class="filter-count" style="display: none;">0</span></h2>
+
+    <button class="clear-filter-tag" onclick="resetFilters()">Clear filters</button>
+</div>
+
+<div class="filter-wrapper">
+
+    <div class="filter-section">
+        <label class="section-title">Showing results for</label>
+        <div class="dropdown-box">
+            <select id="serviceType">
+                <option value="">All services</option>
+                <option value="one_time_sitter">One-time sitter</option>
+                <option value="full_time_caregiver">Full-time caregiver</option>
+                <option value="part_time_caregiver">Part-time caregiver</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Where do you need care</label>
+        <div class="dropdown-box">
+            <select id="locationType">
+                <option value="">All locations</option>
+                <option value="at_home">At home</option>
+                <option value="outside">Outside</option>
+            </select>
+        </div>
+    </div>
+
+    <h3 class="filter-title">Filter</h3>
+
+    <div class="card-box">
+        <label class="card-title">Payrate</label>
+        <div class="payrate-value">$<span id="minRate">15</span>–$<span id="maxRate">25</span> / hour</div>
+
+        <div class="slider-area">
+            <input type="range" id="payrateMin" min="10" max="100" value="15">
+            <input type="range" id="payrateMax" min="10" max="100" value="25">
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Number of Child</label>
+
+        <div class="child-counter">
+            <span class="count-text"><span id="childCount">1</span> Child</span>
+
+            <div class="counter-btns">
+                <button class="counter-btn minus" onclick="updateChildCount(-1)">−</button>
+                <button class="counter-btn plus" onclick="updateChildCount(1)">+</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Date range</label>
+
+        <div class="date-range">
+            <div class="date-input">
+                <i class="fas fa-calendar"></i>
+                <input type="date" id="startDate" placeholder="Start date">
+            </div>
+            <div class="date-input">
+                <i class="fas fa-calendar"></i>
+                <input type="date" id="endDate" placeholder="End date">
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Rating</label>
+        <div class="rating-stars">
+            {% for star in [1,2,3,4,5] %}
+            <button class="rating-star {% if star == 5 %}active{% endif %}" onclick="setRating('{{ star }}')" data-star="{{ star }}">
+                {{ star }}
+                <i class="fas fa-star"></i>
+            </button>
+            {% endfor %}
+        </div>
+        <input type="hidden" id="selectedRating" value="5">
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Select service</label>
+
+        <div class="checkbox-list">
+            <label><input type="checkbox" value="Personal Care"> Personal care</label>
+            <label><input type="checkbox" value="Domestic Assistance"> Domestic Assistance</label>
+            <label><input type="checkbox" value="Social Support & Community Participation"> Social Support & Community Participation</label>
+            <label><input type="checkbox" value="Specialist Care"> Specialist Care</label>
+            <label><input type="checkbox" value="Out and About Transport"> Out and About Transport</label>
+            <label><input type="checkbox" value="Relief Respite Care"> Relief Respite Care</label>
+            <label><input type="checkbox" value="Coaching & Counselling"> Coaching & Counselling</label>
+            <label><input type="checkbox" value="Disability Products"> Disability Products</label>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Child age ranges</label>
+        <div class="pill-group">
+            <div class="pill" data-type="age_range" data-value="0-11_months" onclick="togglePill(this)">0–11 months</div>
+            <div class="pill" data-type="age_range" data-value="1-3_years" onclick="togglePill(this)">1–3 Years</div>
+            <div class="pill" data-type="age_range" data-value="4-5_years" onclick="togglePill(this)">4–5 Years</div>
+            <div class="pill" data-type="age_range" data-value="6-9_years" onclick="togglePill(this)">6–9 Years</div>
+            <div class="pill" data-type="age_range" data-value="10_plus_years" onclick="togglePill(this)">10+ Years</div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Professional skills</label>
+        <div class="pill-group">
+            <div class="pill" data-type="skill" data-value="cpr_training" onclick="togglePill(this)">CPR Training</div>
+            <div class="pill" data-type="skill" data-value="first_aid_training" onclick="togglePill(this)">First Aid Training</div>
+            <div class="pill" data-type="skill" data-value="special_need_care" onclick="togglePill(this)">Special Need Care</div>
+            <div class="pill" data-type="skill" data-value="ndis_registered" onclick="togglePill(this)">NDIS Registered</div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Preferences</label>
+        <div class="pill-group">
+            <div class="pill" data-type="preference" data-value="comfort_with_pets" onclick="togglePill(this)">Comfort with pets</div>
+            <div class="pill" data-type="preference" data-value="has_own_transport" onclick="togglePill(this)">Has own transport</div>
+            <div class="pill" data-type="preference" data-value="non_smoker" onclick="togglePill(this)">Non smoker</div>
+            <div class="pill" data-type="preference" data-value="background_checked" onclick="togglePill(this)">Background checked</div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label class="section-title">Languages Known</label>
+        <div class="pill-group">
+            <div class="pill" data-type="language" data-value="English" onclick="togglePill(this)">English</div>
+            <div class="pill" data-type="language" data-value="Hindi" onclick="togglePill(this)">Hindi</div>
+            <div class="pill" data-type="language" data-value="French" onclick="togglePill(this)">French</div>
+            <div class="pill" data-type="language" data-value="Spanish" onclick="togglePill(this)">Spanish</div>
+            <div class="pill" data-type="language" data-value="Mandarin" onclick="togglePill(this)">Mandarin</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Bottom actions -->
+<div class="filter-actions-fixed">
+    <button class="btn-clear" onclick="resetFilters()">Clear</button>
+    <button class="btn-apply" onclick="applyFilters()">Apply Filters</button>
+</div>
+
+<script>
+// =====================================================================
+// FILTER STATE
+// =====================================================================
+const filters = {
+    serviceType: '',
+    locationType: '',
+    payrateMin: 15,
+    payrateMax: 25,
+    childCount: 1,
+    dateStart: '',
+    dateEnd: '',
+    rating: 5,
+    services: [],
+    ageRanges: [],
+    skills: [],
+    preferences: [],
+    languages: []
+};
+
+// =====================================================================
+// INITIALIZATION
+// =====================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('🔍 Filter page loading...');
+    
+    // Restore saved filters from sessionStorage
+    const savedFilters = sessionStorage.getItem('caregiverFilters');
+    if (savedFilters) {
+        try {
+            const parsed = JSON.parse(savedFilters);
+            Object.assign(filters, parsed);
+            console.log('✅ Restored filters:', filters);
+            restoreFilterUI();
+        } catch (e) {
+            console.error('Error parsing saved filters:', e);
+        }
+    }
+    
+    setupEventListeners();
+    updateFilterCount();
+});
+
+// =====================================================================
+// EVENT LISTENERS
+// =====================================================================
+function setupEventListeners() {
+    // Service Type dropdown
+    const serviceType = document.getElementById('serviceType');
+    if (serviceType) {
+        serviceType.addEventListener('change', (e) => {
+            filters.serviceType = e.target.value;
+            updateFilterCount();
+            console.log('Service type:', filters.serviceType);
+        });
+    }
+    
+    // Location Type dropdown
+    const locationType = document.getElementById('locationType');
+    if (locationType) {
+        locationType.addEventListener('change', (e) => {
+            filters.locationType = e.target.value;
+            updateFilterCount();
+            console.log('Location type:', filters.locationType);
+        });
+    }
+    
+    // Payrate sliders
+    const payrateMin = document.getElementById('payrateMin');
+    const payrateMax = document.getElementById('payrateMax');
+    
+    if (payrateMin) payrateMin.addEventListener('input', updatePayrate);
+    if (payrateMax) payrateMax.addEventListener('input', updatePayrate);
+    
+    // Date inputs
+    const startDate = document.getElementById('startDate');
+    const endDate = document.getElementById('endDate');
+    
+    if (startDate) {
+        startDate.addEventListener('change', (e) => {
+            filters.dateStart = e.target.value;
+            updateFilterCount();
+            console.log('Start date:', filters.dateStart);
+        });
+    }
+    
+    if (endDate) {
+        endDate.addEventListener('change', (e) => {
+            filters.dateEnd = e.target.value;
+            updateFilterCount();
+            console.log('End date:', filters.dateEnd);
+        });
+    }
+
+    // Service checkboxes
+    document.querySelectorAll('.checkbox-list input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+            const value = e.target.value;
+            
+            if (e.target.checked) {
+                if (!filters.services.includes(value)) {
+                    filters.services.push(value);
+                }
+            } else {
+                const index = filters.services.indexOf(value);
+                if (index > -1) {
+                    filters.services.splice(index, 1);
+                }
+            }
+            
+            updateFilterCount();
+            console.log('Services:', filters.services);
+        });
+    });
+}
+
+// =====================================================================
+// PAYRATE SLIDER
+// =====================================================================
+function updatePayrate() {
+    let min = parseInt(document.getElementById('payrateMin').value);
+    let max = parseInt(document.getElementById('payrateMax').value);
+    
+    // Ensure min <= max
+    if (min > max) {
+        [min, max] = [max, min];
+        document.getElementById('payrateMin').value = min;
+        document.getElementById('payrateMax').value = max;
+    }
+    
+    filters.payrateMin = min;
+    filters.payrateMax = max;
+    
+    document.getElementById('minRate').textContent = min;
+    document.getElementById('maxRate').textContent = max;
+    
+    updateFilterCount();
+    console.log('Payrate:', min, '-', max);
+}
+
+// =====================================================================
+// CHILD COUNT
+// =====================================================================
+function updateChildCount(change) {
+    const newCount = Math.max(1, Math.min(10, filters.childCount + change));
+    
+    filters.childCount = newCount;
+    document.getElementById('childCount').textContent = newCount;
+    
+    updateFilterCount();
+    console.log('Child count:', newCount);
+}
+
+// =====================================================================
+// RATING
+// =====================================================================
+function setRating(rating) {
+    filters.rating = parseInt(rating);
+    document.getElementById('selectedRating').value = rating;
+    
+    // Update UI
+    document.querySelectorAll('.rating-star').forEach(btn => {
+        const star = parseInt(btn.dataset.star);
+        if (star <= rating) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+    
+    updateFilterCount();
+    console.log('Rating:', rating);
+}
+
+// =====================================================================
+// PILL TOGGLE (Age ranges, Skills, Preferences, Languages)
+// =====================================================================
+function togglePill(element) {
+    const type = element.dataset.type;
+    const value = element.dataset.value;
+    
+    console.log('Toggle pill:', type, value);
+    
+    // Get the appropriate array
+    let filterArray;
+    switch(type) {
+        case 'age_range':
+            filterArray = filters.ageRanges;
+            break;
+        case 'skill':
+            filterArray = filters.skills;
+            break;
+        case 'preference':
+            filterArray = filters.preferences;
+            break;
+        case 'language':
+            filterArray = filters.languages;
+            break;
+        default:
+            console.warn('Unknown filter type:', type);
+            return;
+    }
+    
+    // Toggle value in array
+    const index = filterArray.indexOf(value);
+    
+    if (index === -1) {
+        filterArray.push(value);
+        element.classList.add('active');
+        console.log(`Added ${value} to ${type}`);
+    } else {
+        filterArray.splice(index, 1);
+        element.classList.remove('active');
+        console.log(`Removed ${value} from ${type}`);
+    }
+    
+    updateFilterCount();
+    console.log('Current filters:', filters);
+}
+
+// =====================================================================
+// UPDATE FILTER COUNT BADGE
+// =====================================================================
+function updateFilterCount() {
+    let count = 0;
+    
+    if (filters.serviceType) count++;
+    if (filters.locationType) count++;
+    if (filters.payrateMin !== 15 || filters.payrateMax !== 25) count++;
+    if (filters.childCount !== 1) count++;
+    if (filters.dateStart) count++;
+    if (filters.dateEnd) count++;
+    if (filters.rating !== 5) count++;
+    
+    count += filters.services.length;
+    count += filters.ageRanges.length;
+    count += filters.skills.length;
+    count += filters.preferences.length;
+    count += filters.languages.length;
+    
+    const badge = document.getElementById('filterCount');
+    if (badge) {
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'inline';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+}
+
+// =====================================================================
+// RESET FILTERS
+// =====================================================================
+function resetFilters() {
+    console.log('🔄 Resetting filters...');
+    
+    // Reset filter object
+    filters.serviceType = '';
+    filters.locationType = '';
+    filters.payrateMin = 15;
+    filters.payrateMax = 25;
+    filters.childCount = 1;
+    filters.dateStart = '';
+    filters.dateEnd = '';
+    filters.rating = 5;
+    filters.services = [];
+    filters.ageRanges = [];
+    filters.skills = [];
+    filters.preferences = [];
+    filters.languages = [];
+    
+    // Reset UI elements
+    const serviceType = document.getElementById('serviceType');
+    const locationType = document.getElementById('locationType');
+    const payrateMin = document.getElementById('payrateMin');
+    const payrateMax = document.getElementById('payrateMax');
+    const minRate = document.getElementById('minRate');
+    const maxRate = document.getElementById('maxRate');
+    const childCount = document.getElementById('childCount');
+    const startDate = document.getElementById('startDate');
+    const endDate = document.getElementById('endDate');
+    
+    if (serviceType) serviceType.value = '';
+    if (locationType) locationType.value = '';
+    if (payrateMin) payrateMin.value = 15;
+    if (payrateMax) payrateMax.value = 25;
+    if (minRate) minRate.textContent = '15';
+    if (maxRate) maxRate.textContent = '25';
+    if (childCount) childCount.textContent = '1';
+    if (startDate) startDate.value = '';
+    if (endDate) endDate.value = '';
+    
+    // Reset rating stars
+    setRating(5);
+    
+    // Reset checkboxes
+    document.querySelectorAll('.checkbox-list input[type="checkbox"]').forEach(checkbox => {
+        checkbox.checked = false;
+    });
+    
+    // Reset pills
+    document.querySelectorAll('.pill').forEach(pill => {
+        pill.classList.remove('active');
+    });
+    
+    // Clear sessionStorage
+    sessionStorage.removeItem('caregiverFilters');
+    
+    // Update filter count
+    updateFilterCount();
+    
+    console.log('✅ Filters cleared!');
+    
+    // Show confirmation
+    showToast('Filters cleared!', 'success');
+}
+
+// =====================================================================
+// APPLY FILTERS
+// =====================================================================
+function applyFilters() {
+    console.log('🚀 Applying filters...');
+    console.log('Filter state:', filters);
+    
+    // Validate date range
+    if (filters.dateStart && filters.dateEnd) {
+        const start = new Date(filters.dateStart);
+        const end = new Date(filters.dateEnd);
+        
+        if (start > end) {
+            showToast('Start date cannot be after end date', 'error');
+            return;
+        }
+    }
+    
+    // Save to sessionStorage
+    try {
+        sessionStorage.setItem('caregiverFilters', JSON.stringify(filters));
+        console.log('✅ Filters saved to sessionStorage');
+    } catch (e) {
+        console.error('Error saving filters:', e);
+        showToast('Error saving filters', 'error');
+        return;
+    }
+    
+    // Count active filters for display
+    let activeCount = 0;
+    if (filters.serviceType) activeCount++;
+    if (filters.locationType) activeCount++;
+    if (filters.payrateMin !== 15 || filters.payrateMax !== 25) activeCount++;
+    if (filters.services.length > 0) activeCount += filters.services.length;
+    if (filters.languages.length > 0) activeCount += filters.languages.length;
+    if (filters.skills.length > 0) activeCount += filters.skills.length;
+    
+    console.log(`📊 Applying ${activeCount} filter(s)...`);
+    
+    // Redirect to home with filter flag
+    window.location.href = '/home?filtered=true';
+}
+
+// =====================================================================
+// RESTORE FILTER UI
+// =====================================================================
+function restoreFilterUI() {
+    console.log('🔄 Restoring filter UI...');
+    
+    // Restore dropdowns
+    if (filters.serviceType) {
+        const serviceType = document.getElementById('serviceType');
+        if (serviceType) serviceType.value = filters.serviceType;
+    }
+    
+    if (filters.locationType) {
+        const locationType = document.getElementById('locationType');
+        if (locationType) locationType.value = filters.locationType;
+    }
+    
+    // Restore payrate
+    const payrateMin = document.getElementById('payrateMin');
+    const payrateMax = document.getElementById('payrateMax');
+    const minRate = document.getElementById('minRate');
+    const maxRate = document.getElementById('maxRate');
+    
+    if (payrateMin) payrateMin.value = filters.payrateMin;
+    if (payrateMax) payrateMax.value = filters.payrateMax;
+    if (minRate) minRate.textContent = filters.payrateMin;
+    if (maxRate) maxRate.textContent = filters.payrateMax;
+    
+    // Restore child count
+    const childCount = document.getElementById('childCount');
+    if (childCount) childCount.textContent = filters.childCount;
+    
+    // Restore dates
+    if (filters.dateStart) {
+        const startDate = document.getElementById('startDate');
+        if (startDate) startDate.value = filters.dateStart;
+    }
+    
+    if (filters.dateEnd) {
+        const endDate = document.getElementById('endDate');
+        if (endDate) endDate.value = filters.dateEnd;
+    }
+    
+    // Restore rating
+    setRating(filters.rating);
+    
+    // Restore service checkboxes
+    filters.services.forEach(service => {
+        const checkbox = document.querySelector(`.checkbox-list input[value="${service}"]`);
+        if (checkbox) checkbox.checked = true;
+    });
+    
+    // Restore pills
+    const restorePillsForType = (type, values) => {
+        values.forEach(value => {
+            const pill = document.querySelector(`.pill[data-type="${type}"][data-value="${value}"]`);
+            if (pill) pill.classList.add('active');
+        });
+    };
+    
+    restorePillsForType('age_range', filters.ageRanges);
+    restorePillsForType('skill', filters.skills);
+    restorePillsForType('preference', filters.preferences);
+    restorePillsForType('language', filters.languages);
+    
+    console.log('✅ Filter UI restored');
+}
+
+// =====================================================================
+// TOAST NOTIFICATION
+// =====================================================================
+function showToast(message, type = 'info') {
+    // Remove existing toast
+    const existingToast = document.querySelector('.filter-toast');
+    if (existingToast) existingToast.remove();
+    
+    // Create toast
+    const toast = document.createElement('div');
+    toast.className = `filter-toast ${type}`;
+    toast.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    toast.style.cssText = `
+        position: fixed;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+        color: white;
+        padding: 12px 24px;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        z-index: 1000;
+        animation: slideUp 0.3s ease;
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 2 seconds
+    setTimeout(() => {
+        toast.style.animation = 'slideDown 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, 2000);
+}
+
+// Add animation keyframes
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideUp {
+        from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+        to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+    @keyframes slideDown {
+        from { transform: translateX(-50%) translateY(0); opacity: 1; }
+        to { transform: translateX(-50%) translateY(20px); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+
+console.log('✅ Filter page script loaded');
+</script>
+{% endblock %}

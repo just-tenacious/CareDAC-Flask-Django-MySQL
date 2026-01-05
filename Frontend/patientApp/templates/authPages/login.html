@@ -1,0 +1,380 @@
+{% extends "base-auth.html" %}
+
+{% block title %}Login - {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ==================== BACKGROUND IMAGE FOR BODY ==================== */
+
+
+  /* ==================== LOGIN CONTAINER (REMOVE BACKGROUND) ==================== */
+  .login-container {
+    min-height: calc(95vh - 72px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+
+  /* Optional: Add subtle overlay for better card readability */
+  .login-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.1); /* Light overlay */
+    z-index: -1;
+  }
+
+  .login-card {
+    max-width: 440px;
+    width: 90%;
+    position: relative; /* Ensure card is above overlay */
+    z-index: 1;
+    background: white; /* Ensure card has solid background */
+    border-radius: 16px; /* Match your design */
+    overflow: hidden; /* Clean edges */
+  }
+
+  /* Card styling to match your image */
+  .card {
+    border: none !important; /* Remove default border */
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important; /* Subtle shadow */
+  }
+
+  /* Ensure the body takes full height */
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  /* ==================== YOUR ORIGINAL STYLES (UNCHANGED) ==================== */
+  .toggle-password {
+    cursor: pointer;
+    color: #6b7280;
+  }
+
+  .toggle-password:hover {
+    color: #1d4ed8;
+  }
+
+  @media (max-width: 576px) {
+    .login-container {
+      padding: 1rem;
+    }
+    .login-card {
+      width: 95%; /* Slightly wider on mobile */
+    }
+  }
+
+  /* ==================== IMAGE PATH VALIDATION STYLE (COMMENT OUT AFTER TESTING) ==================== */
+  body::after {
+    content: 'Background image path: {{ url_for("static", filename="uploads/bg.png") }}';
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    z-index: 9999;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container login-container">
+  <div class="login-card">
+    
+    <!-- Card -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <h2 class="fw-bold mb-2" id="loginTitle">Log In</h2>
+          <p class="text-muted mb-0" id="welcomeText">Welcome to CareDac</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+          
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold" id="emailLabel">Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-envelope text-muted"></i>
+              </span>
+              <input 
+                type="email" 
+                id="email" 
+                class="form-control border-start-0" 
+                placeholder="Enter email"
+                required 
+              />
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label for="password" class="form-label fw-semibold" id="passwordLabel">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-lock text-muted"></i>
+              </span>
+              <input 
+                type="password" 
+                id="password" 
+                class="form-control border-start-0 border-end-0" 
+                placeholder="Enter password"
+                required 
+              />
+              <button 
+                class="btn border bg-white toggle-password" 
+                type="button" 
+                id="togglePassword"
+                tabindex="-1"
+              >
+                <i class="bi bi-eye-slash"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Forgot Password Link -->
+          <div class="text-end mb-4">
+            <a href="/forget-pass" class="text-primary text-decoration-none small fw-semibold" id="forgotText">
+              Forgot Password?
+            </a>
+          </div>
+
+          <!-- Login Button -->
+          <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold mb-3" id="loginBtn">
+            Log In
+          </button>
+
+          <!-- Divider -->
+          <div class="text-center mb-3">
+            <small class="text-muted" id="noAccountText">Don't have an account?</small>
+            <a href="{{url_for('signup')}}" class="text-primary text-decoration-none fw-semibold ms-1" id="signUpText">Sign Up</a>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ==================== PASSWORD TOGGLE ====================
+  const togglePassword = document.getElementById("togglePassword");
+  const passwordInput = document.getElementById("password");
+
+  togglePassword.addEventListener("click", () => {
+    const isPassword = passwordInput.type === "password";
+    passwordInput.type = isPassword ? "text" : "password";
+    togglePassword.innerHTML = isPassword
+      ? '<i class="bi bi-eye"></i>'
+      : '<i class="bi bi-eye-slash"></i>';
+  });
+
+  // ==================== SHOW ALERT FUNCTION ====================
+  function showAlert(message, type = 'danger') {
+    // Remove existing alerts
+    const existingAlert = document.querySelector('.alert');
+    if (existingAlert) existingAlert.remove();
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+      <i class="bi bi-${type === 'danger' ? 'exclamation-circle' : 'check-circle'} me-2"></i>
+      ${message}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Insert before form
+    const form = document.getElementById('loginForm');
+    form.parentNode.insertBefore(alertDiv, form);
+    
+    // Auto dismiss
+    setTimeout(() => {
+      alertDiv.classList.remove('show');
+      setTimeout(() => alertDiv.remove(), 150);
+    }, 5000);
+  }
+
+  // ==================== LOGIN FORM SUBMISSION ====================
+  document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    
+    // Basic validation
+    if (!email) {
+      showAlert('Please enter your email address.', 'warning');
+      document.getElementById('email').focus();
+      return;
+    }
+    
+    if (!password) {
+      showAlert('Please enter your password.', 'warning');
+      document.getElementById('password').focus();
+      return;
+    }
+    
+    // Email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showAlert('Please enter a valid email address.', 'warning');
+      document.getElementById('email').focus();
+      return;
+    }
+    
+    console.log('🔐 Attempting login for:', email);
+    
+    // Show loading state
+    const loginBtn = document.getElementById('loginBtn');
+    const originalText = loginBtn.textContent;
+    loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
+    loginBtn.disabled = true;
+    
+    // Store for OTP page
+    localStorage.setItem('authFlow', 'login');
+    localStorage.setItem('userEmail', email);
+    
+    try {
+      // ==================== CALL FLASK API ====================
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({ email, password })
+      });
+      
+      const result = await response.json();
+      console.log('Login response:', result);
+      
+      if (result.success) {
+        // Check if OTP verification is required
+        if (result.requires_verification) {
+          showAlert('Credentials verified! OTP sent to your email.', 'success');
+          
+          // Debug OTP (remove in production)
+          if (result.debug_otp) {
+            console.log('🔐 DEBUG OTP:', result.debug_otp);
+          }
+          
+          // Redirect to OTP page
+          setTimeout(() => {
+            window.location.href = result.redirect_url || '/otp?from=login';
+          }, 1500);
+        } else {
+          // Direct login without OTP (if configured)
+          showAlert('Login successful! Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = result.redirect_url || '/home';
+          }, 1500);
+        }
+      } else {
+        // Handle errors
+        if (result.errors) {
+          // Field-specific errors
+          const firstError = Object.values(result.errors)[0];
+          showAlert(firstError, 'danger');
+        } else {
+          showAlert(result.message || 'Login failed. Please check your credentials.', 'danger');
+        }
+        
+        // Reset button
+        loginBtn.innerHTML = originalText;
+        loginBtn.disabled = false;
+      }
+      
+    } catch (error) {
+      console.error('Login error:', error);
+      showAlert('Network error. Please check your connection and try again.', 'danger');
+      
+      // Reset button
+      loginBtn.innerHTML = originalText;
+      loginBtn.disabled = false;
+    }
+  });
+
+  // ==================== MULTI-LANGUAGE SUPPORT ====================
+  const lang = localStorage.getItem("lang") || "en";
+  const translations = {
+    en: {
+      loginTitle: "Log In",
+      welcomeText: "Welcome to CareDac",
+      emailLabel: "Email",
+      passwordLabel: "Password",
+      forgotText: "Forgot Password?",
+      loginBtn: "Log In",
+      noAccountText: "Don't have an account?",
+      signUpText: "Sign Up"
+    },
+    ms: {
+      loginTitle: "Log Masuk",
+      welcomeText: "Selamat datang ke CareDac",
+      emailLabel: "E-mel",
+      passwordLabel: "Kata Laluan",
+      forgotText: "Terlupa Kata Laluan?",
+      loginBtn: "Log Masuk",
+      noAccountText: "Tiada akaun?",
+      signUpText: "Daftar"
+    },
+    th: {
+      loginTitle: "เข้าสู่ระบบ",
+      welcomeText: "ยินดีต้อนรับสู่ CareDac",
+      emailLabel: "อีเมล",
+      passwordLabel: "รหัสผ่าน",
+      forgotText: "ลืมรหัสผ่าน?",
+      loginBtn: "เข้าสู่ระบบ",
+      noAccountText: "ยังไม่มีบัญชี?",
+      signUpText: "สมัครสมาชิก"
+    },
+    id: {
+      loginTitle: "Masuk",
+      welcomeText: "Selamat datang di CareDac",
+      emailLabel: "Email",
+      passwordLabel: "Kata Sandi",
+      forgotText: "Lupa Kata Sandi?",
+      loginBtn: "Masuk",
+      noAccountText: "Belum punya akun?",
+      signUpText: "Daftar"
+    }
+  };
+
+  // Apply translations
+  const t = translations[lang];
+  if (t) {
+    document.getElementById("loginTitle").textContent = t.loginTitle;
+    document.getElementById("welcomeText").textContent = t.welcomeText;
+    document.getElementById("emailLabel").textContent = t.emailLabel;
+    document.getElementById("passwordLabel").textContent = t.passwordLabel;
+    document.getElementById("forgotText").textContent = t.forgotText;
+    document.getElementById("loginBtn").textContent = t.loginBtn;
+    document.getElementById("noAccountText").textContent = t.noAccountText;
+    document.getElementById("signUpText").textContent = t.signUpText;
+  }
+
+  // ==================== REMEMBER EMAIL ====================
+  const emailInput = document.getElementById('email');
+  const rememberEmail = localStorage.getItem('rememberEmail');
+  if (rememberEmail) {
+    emailInput.value = rememberEmail;
+  }
+
+  console.log('Login page loaded successfully!');
+</script>
+{% endblock %}

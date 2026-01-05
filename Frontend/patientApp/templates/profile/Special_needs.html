@@ -1,0 +1,177 @@
+{% extends "layout.html" %}
+
+{% block page_class %}special-needs-page{% endblock %}
+
+{% block content %}
+<style>
+/* ------- PAGE -------- */
+.special-container {
+    margin: 2% 5%;
+    font-family: "Inter", sans-serif;
+}
+
+/* ------- TOP BAR -------- */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 15px;
+}
+
+.top-bar i {
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.top-bar h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* ------- MAIN CARD -------- */
+.special-card {
+    background: white;
+    padding: 20px;
+    border-radius: 18px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    margin-bottom: 25px;
+}
+
+/* ------- LIST ITEMS -------- */
+.need-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.need-item:last-child {
+    border-bottom: none;
+}
+
+.need-item span {
+    font-size: 15px;
+    flex: 1;
+    padding-left: 5px;
+}
+
+.need-item a i {
+    color: #888;
+    cursor: pointer;
+}
+
+/* ------- INPUT AREA (NOW OUTSIDE CARD) ------- */
+.input-area {
+    margin-top: 10px;
+}
+
+.input-area label {
+    font-size: 14px;
+    color: #666;
+}
+
+.add-input-box {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.add-input {
+    flex: 1;
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+.add-btn {
+    background: #fff;
+    border: 1px solid #ccc;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-btn i {
+    font-size: 20px;
+}
+
+/* ------- BOTTOM BUTTONS (OUTSIDE CARD) ------- */
+.bottom-buttons {
+    margin-top: 28px;
+    display: flex;
+    gap: 12px;
+}
+
+.cancel-btn, .save-btn {
+    flex: 1;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 26px;
+    text-align: center;
+    border: 2px solid #0c4cb3;
+}
+
+.cancel-btn {
+    background: #fff;
+    color: #0c4cb3;
+}
+
+.save-btn {
+    background: #0c4cb3;
+    color: #fff;
+}
+</style>
+
+<div class="special-container">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <a href="{{ url_for('profile') }}">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <h3>Special Needs</h3>
+    </div>
+
+    <!-- SPECIAL NEEDS LIST CARD -->
+    <div class="special-card">
+        {% for need in special_needs %}
+        <div class="need-item">
+            <span>• {{ need.text }}</span>
+            <a href="{{ url_for('delete_need', id=need.id) }}">
+                <i class="fas fa-trash"></i>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- FORM FOR ADD + SAVE -->
+    <form method="POST" action="{{ url_for('add_need') }}" style=" position: fixed; bottom: 90px; width: 90%;">
+
+        <!-- ADD INPUT AREA (OUTSIDE CARD) -->
+        <div class="input-area" >
+            <label>Add Need</label>
+            <div class="add-input-box">
+                <input type="text" class="add-input" name="need_text" placeholder="Enter Need" required>
+                <button type="submit" class="add-btn">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTTOM BUTTONS -->
+        <div class="bottom-buttons">
+            <a href="{{ url_for('profile') }}" class="cancel-btn">Cancel</a>
+            <button formaction="{{ url_for('add_need') }}" class="save-btn">Save</button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

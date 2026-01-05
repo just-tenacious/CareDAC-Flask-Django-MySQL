@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav = false %}
+{% block page_class %}patient-booking-filter{% endblock %}
+{% block content %}
+<style>
+    .booking_filter_page{
+        min-height: 100vh;
+        display:flex;
+        flex-direction:column;
+        justify-content:space-between;
+
+    }
+/* Desktop & wider screens (700px and above) */
+@media (min-width: 700px) {
+    .booking_filter_page {
+        margin: 1% 30%;
+    }
+}
+
+/* Optional small screen adjustments */
+@media (max-width: 699px) {
+    .booking_filter_page {
+        margin: 0 3%;
+    }
+}
+</style>
+
+<div class="booking_filter_page">
+    <div class="filter-card">
+         <div class="top-bar">
+            <div class="top-bar-left">
+                <a href="{{ url_for('payments') }}">
+                    <svg width="22" height="22" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </a>
+                <span class="top-bar-title">&nbsp; Payment</span>
+            </div>
+        </div>
+        <br/>
+
+        <!-- PAYRATE -->
+        <div class="filter-section">
+            <h4 class="filter-title">Payrate</h4>
+            <div class="payrate-text">$15–$25 / hour</div>
+            <input type="range" min="15" max="25" value="20" class="slider">
+        </div>
+
+        <!-- NUMBER OF CHILD -->
+        <div class="filter-section">
+            <h4 class="filter-title">Number of Child</h4>
+            <div class="child-row">
+                <span class="child-count">1 Child</span>
+                <div class="child-buttons">
+                    <button class="circle-btn minus"><i class="fas fa-minus"></i></button>
+                    <button class="circle-btn plus"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DATE RANGE -->
+        <div class="filter-section">
+            <h4 class="filter-title">Date range</h4>
+            <div class="date-row">
+
+                <div class="date-box">
+                    <label>Start date</label>
+                    <div class="date-input">
+                        <i class="far fa-calendar"></i>
+                        <input type="date">
+                    </div>
+                </div>
+
+                <div class="date-box">
+                    <label>End date</label>
+                    <div class="date-input">
+                        <i class="far fa-calendar"></i>
+                        <input type="date">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="filter-actions">
+        <button class="clear-btn">Clear</button>
+        <button class="apply-btn">Apply</button>
+    </div>
+</div>
+
+{% endblock %}

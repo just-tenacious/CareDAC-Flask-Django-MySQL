@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block page_class %}patient-bookings{% endblock %}
+
+{% block content %}
+<style>
+.booking_container_page{
+    margin:1% 8%;
+}
+@media(max-width:600px){
+    .booking_container_page{
+        margin:0.5% 2%;
+    }
+}
+</style>
+
+<div class='booking_container_page'>
+    <div class="page-header">
+        <h3>My Bookings</h3>
+        
+        <a href="{{ url_for('booking_filter') }}" class="filter-btn">
+            <i class="far fa-clock"></i>
+        </a>
+    </div>
+    
+    <h4 class="section-title">Current Booking</h4>
+    
+    <div class="booking-list">
+        {% for b in current_bookings %}
+        <a class="booking-card" href="{{ url_for('current_book')}}">
+            <div class="booking-sub" >
+                <img src="{{ b.photo }}" class="booking-avatar">
+                <div class="details">
+                    <h4>{{ b.name }}</h4>
+                    <p>{{ b.date }} {{ b.time }}</p>
+                </div>
+            </div>
+            
+            <div class="duration-btn">
+                <i class="far fa-clock"></i>
+                <span>{{ b.duration }} hr</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    
+    <h4 class="section-title">Previous Booking</h4>
+    
+    <div class="booking-list">
+        {% for b in previous_bookings %}
+        <a class="booking-card" href="{{url_for('booking_previous')}}">
+            <div class="booking-sub" >
+                <img src="{{ b.photo }}" class="booking-avatar">
+                <div class="details">
+                    <h4>{{ b.name }}</h4>
+                    <p>{{ b.date }} {{ b.time }}</p>
+                </div>
+            </div>
+            
+            <div class="duration-btn">
+                <i class="far fa-clock"></i>
+                <span>{{ b.duration }} hr</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+    
+    {% endblock %}
+    

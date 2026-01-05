@@ -1,0 +1,635 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav = false %}
+{% set page_class = 'patient-book-now' %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        background: white;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .page-header .back-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+        text-decoration: none;
+        margin-right: 15px;
+    }
+    
+    .page-header h3 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+    
+    .book-container {
+        padding: 20px;
+        padding-bottom: 100px;
+    }
+    
+    .caregiver-mini-card {
+        display: flex;
+        align-items: center;
+        background: white;
+        padding: 15px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 15px;
+    }
+    
+    .caregiver-mini-card .avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fc9255;
+        margin-right: 15px;
+    }
+    
+    .care-info h4 {
+        margin: 0 0 5px;
+        font-size: 1.1rem;
+    }
+    
+    .care-info .rating {
+        color: #ffc107;
+        font-size: 0.85rem;
+        margin-bottom: 5px;
+    }
+    
+    .care-info .rating span {
+        color: #666;
+        margin-left: 5px;
+    }
+    
+    .care-info .verify {
+        color: #4ade80;
+        font-size: 0.85rem;
+    }
+    
+    .rate-box {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+    
+    .section-title {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 1rem;
+    }
+    
+    .select-box {
+        margin-bottom: 25px;
+    }
+    
+    .select-box select {
+        width: 100%;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: white;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23333' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 15px center;
+        cursor: pointer;
+    }
+    
+    .select-box select:focus {
+        outline: none;
+        border-color: #fc9255;
+    }
+    
+    .slot-box {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .date-row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .date-col {
+        flex: 1;
+    }
+    
+    .date-col label {
+        display: block;
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 8px;
+    }
+    
+    .date-select {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 12px;
+        background: white;
+    }
+    
+    .date-select i {
+        color: #fc9255;
+        margin-right: 10px;
+    }
+    
+    .date-select input,
+    .date-select select {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 0.95rem;
+        background: transparent;
+    }
+    
+    .slot-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #333;
+    }
+    
+    .time-options {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+    
+    .time-btn {
+        padding: 12px 5px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: white;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .time-btn:hover {
+        border-color: #fc9255;
+        background: #fff5f0;
+    }
+    
+    .time-btn.selected {
+        background: #fc9255;
+        color: white;
+        border-color: #fc9255;
+    }
+    
+    .notes-box {
+        margin-top: 20px;
+    }
+    
+    .notes-box textarea {
+        width: 100%;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        resize: none;
+        min-height: 100px;
+    }
+    
+    .notes-box textarea:focus {
+        outline: none;
+        border-color: #fc9255;
+    }
+    
+    .bottom-btn-area {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 15px 20px;
+        background: white;
+        box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .btn-continue {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #fc9255, #ff7b2e);
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-continue:hover {
+        opacity: 0.9;
+    }
+    
+    .btn-continue:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    .error-message {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        display: none;
+    }
+    
+    .error-message.show {
+        display: block;
+    }
+    
+    .summary-box {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-top: 20px;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+        margin-top: 10px;
+    }
+    
+    .summary-total .price {
+        color: #fc9255;
+    }
+    
+    @media (max-width: 400px) {
+        .time-options {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HEADER -->
+<div class="page-header">
+    <a href="{{ url_for('caregiver_details', id=caregiver.caregiver_id or caregiver.id or 1) }}" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <h3>Book Caregiver</h3>
+</div>
+
+<div class="book-container">
+
+    <!-- CAREGIVER CARD -->
+    <div class="caregiver-mini-card">
+        <img src="{{ caregiver.profile_pic_url or 'https://ui-avatars.com/api/?name=' ~ (caregiver.full_name or 'Caregiver') ~ '&background=fc9255&color=fff' }}" 
+             class="avatar"
+             alt="{{ caregiver.full_name }}"
+             onerror="this.src='https://ui-avatars.com/api/?name=Caregiver&background=fc9255&color=fff'">
+        <div class="care-info">
+            <h4>{{ caregiver.full_name or 'Caregiver' }}</h4>
+            <div class="rating">
+                {% set rating = (caregiver.rating or 4.5)|float %}
+                {% for i in range(5) %}
+                    {% if i < rating|int %}
+                        <i class="fas fa-star"></i>
+                    {% elif i < rating %}
+                        <i class="fas fa-star-half-alt"></i>
+                    {% else %}
+                        <i class="far fa-star"></i>
+                    {% endif %}
+                {% endfor %}
+                <span>({{ caregiver.reviews_count or 0 }})</span>
+            </div>
+            {% if caregiver.is_background_checked %}
+            <div class="verify">
+                <i class="fas fa-check-circle"></i> Background check done
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- RATE BOX -->
+    <div class="rate-box">
+        <span>${{ caregiver.hourly_rate_min or 25 }} - ${{ caregiver.hourly_rate_max or 40 }}/hr</span>
+    </div>
+
+    <!-- BOOKING FORM -->
+    <form id="bookingForm">
+        <!-- Hidden caregiver ID -->
+        <input type="hidden" id="caregiverId" name="caregiver_id" value="{{ caregiver.caregiver_id or caregiver.id }}">
+        
+        <!-- PATIENT SELECT -->
+        <label class="section-title">Select Patient</label>
+        <div class="select-box">
+            <select id="patientSelect" name="patient_id" required>
+                <option value="">Select Patient</option>
+                
+                <!-- Self option -->
+                <option value="self" data-name="{{ user.full_name or 'Self' }}">
+                    {{ user.full_name or 'Self' }} (Myself)
+                </option>
+                
+                <!-- Members from database -->
+                {% if members and members|length > 0 %}
+                    {% for member in members %}
+                    <option value="{{ member.member_id }}" data-name="{{ member.full_name }}">
+                        {{ member.full_name }} ({{ member.relation|capitalize }})
+                    </option>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Add new option -->
+                <option value="add_new">+ Add New Member</option>
+            </select>
+            <div class="error-message" id="patientError">Please select a patient</div>
+        </div>
+
+        <!-- SERVICE TYPE -->
+        <label class="section-title">Service Type</label>
+        <div class="select-box">
+            <select id="serviceType" name="service_type" required>
+                <option value="">Select Service</option>
+                <option value="personal_care">Personal Care</option>
+                <option value="companionship">Companionship</option>
+                <option value="meal_prep">Meal Preparation</option>
+                <option value="medication">Medication Reminder</option>
+                <option value="transportation">Transportation</option>
+                <option value="housekeeping">Light Housekeeping</option>
+                <option value="respite">Respite Care</option>
+                <option value="overnight">Overnight Care</option>
+                <option value="other">Other</option>
+            </select>
+            <div class="error-message" id="serviceError">Please select a service type</div>
+        </div>
+
+        <!-- SLOT SELECT -->
+        <label class="section-title">Select Date & Time</label>
+
+        <div class="slot-box">
+            <div class="date-row">
+                <div class="date-col">
+                    <label>Date</label>
+                    <div class="date-select">
+                        <i class="fas fa-calendar"></i>
+                        <input type="date" id="bookingDate" name="date" required>
+                    </div>
+                    <div class="error-message" id="dateError">Please select a date</div>
+                </div>
+
+                <div class="date-col">
+                    <label>Duration</label>
+                    <div class="date-select">
+                        <i class="fas fa-clock"></i>
+                        <select id="duration" name="duration">
+                            <option value="1">1 hour</option>
+                            <option value="2" selected>2 hours</option>
+                            <option value="3">3 hours</option>
+                            <option value="4">4 hours</option>
+                            <option value="5">5 hours</option>
+                            <option value="6">6 hours</option>
+                            <option value="8">8 hours</option>
+                            <option value="12">12 hours</option>
+                            <option value="24">24 hours (Full Day)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <label class="slot-label">Select Start Time</label>
+
+            <div class="time-options" id="timeOptions">
+                <button type="button" class="time-btn" data-time="06:00">6:00 AM</button>
+                <button type="button" class="time-btn" data-time="07:00">7:00 AM</button>
+                <button type="button" class="time-btn" data-time="08:00">8:00 AM</button>
+                <button type="button" class="time-btn" data-time="09:00">9:00 AM</button>
+                <button type="button" class="time-btn" data-time="10:00">10:00 AM</button>
+                <button type="button" class="time-btn" data-time="11:00">11:00 AM</button>
+                <button type="button" class="time-btn" data-time="12:00">12:00 PM</button>
+                <button type="button" class="time-btn" data-time="13:00">1:00 PM</button>
+                <button type="button" class="time-btn" data-time="14:00">2:00 PM</button>
+                <button type="button" class="time-btn" data-time="15:00">3:00 PM</button>
+                <button type="button" class="time-btn" data-time="16:00">4:00 PM</button>
+                <button type="button" class="time-btn" data-time="17:00">5:00 PM</button>
+            </div>
+            <input type="hidden" id="selectedTime" name="start_time" required>
+            <div class="error-message" id="timeError">Please select a time slot</div>
+        </div>
+
+        <!-- NOTES -->
+        <div class="notes-box">
+            <label class="section-title">Additional Notes (Optional)</label>
+            <textarea id="notes" name="notes" placeholder="Any special instructions or requirements..."></textarea>
+        </div>
+
+        <!-- PRICE SUMMARY -->
+        <div class="summary-box">
+            <label class="slot-label">Booking Summary</label>
+            <div class="summary-row">
+                <span>Hourly Rate:</span>
+                <span>$<span id="hourlyRateDisplay">{{ caregiver.hourly_rate_min or 25 }}</span>/hr</span>
+            </div>
+            <div class="summary-row">
+                <span>Duration:</span>
+                <span><span id="durationDisplay">2</span> hours</span>
+            </div>
+            <div class="summary-total">
+                <span>Estimated Total:</span>
+                <span class="price">$<span id="totalPrice">{{ (caregiver.hourly_rate_min or 25) * 2 }}</span></span>
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+<!-- CONTINUE BUTTON -->
+<div class="bottom-btn-area">
+    <button type="button" class="btn-continue" id="continueBtn" onclick="submitBooking()">
+        Continue to Summary
+    </button>
+</div>
+
+<script>
+    // Caregiver data
+    const caregiverData = {
+        id: '{{ caregiver.caregiver_id or caregiver.id or 0 }}',
+        name: '{{ caregiver.full_name or "Caregiver" }}',
+        rateMin: '{{ caregiver.hourly_rate_min or 25 }}',
+        rateMax: '{{ caregiver.hourly_rate_max or 40 }}',
+        profilePic: '{{ caregiver.profile_pic_url or "" }}'
+    };
+    
+    console.log('Booking page loaded for:', caregiverData.name);
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('bookingDate').setAttribute('min', today);
+    document.getElementById('bookingDate').value = today;
+    
+    // Time slot selection
+    const timeButtons = document.querySelectorAll('.time-btn');
+    const selectedTimeInput = document.getElementById('selectedTime');
+    
+    timeButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            timeButtons.forEach(b => b.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedTimeInput.value = this.dataset.time;
+            document.getElementById('timeError').classList.remove('show');
+        });
+    });
+    
+    // Duration change - update price
+    const durationSelect = document.getElementById('duration');
+    const durationDisplay = document.getElementById('durationDisplay');
+    const totalPriceDisplay = document.getElementById('totalPrice');
+    
+    durationSelect.addEventListener('change', function() {
+        const hours = parseInt(this.value);
+        durationDisplay.textContent = hours;
+        totalPriceDisplay.textContent = (hours * caregiverData.rateMin).toFixed(0);
+    });
+    
+    // Patient selection
+    const patientSelect = document.getElementById('patientSelect');
+    patientSelect.addEventListener('change', function() {
+        if (this.value === 'add_new') {
+            window.location.href = '/enter-member-details?redirect=booking&caregiver_id=' + caregiverData.id;
+        }
+        document.getElementById('patientError').classList.remove('show');
+    });
+    
+    // Form validation
+    function validateForm() {
+        let isValid = true;
+        
+        if (!patientSelect.value || patientSelect.value === 'add_new') {
+            document.getElementById('patientError').classList.add('show');
+            isValid = false;
+        }
+        
+        const serviceType = document.getElementById('serviceType');
+        if (!serviceType.value) {
+            document.getElementById('serviceError').classList.add('show');
+            isValid = false;
+        }
+        
+        const bookingDate = document.getElementById('bookingDate');
+        if (!bookingDate.value) {
+            document.getElementById('dateError').classList.add('show');
+            isValid = false;
+        }
+        
+        if (!selectedTimeInput.value) {
+            document.getElementById('timeError').classList.add('show');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    // Submit booking
+    async function submitBooking() {
+        if (!validateForm()) {
+            return;
+        }
+        
+        const continueBtn = document.getElementById('continueBtn');
+        const originalText = continueBtn.textContent;
+        continueBtn.textContent = 'Processing...';
+        continueBtn.disabled = true;
+        
+        // Gather form data
+        const formData = {
+            caregiver_id: caregiverData.id,
+            caregiver_name: caregiverData.name,
+            caregiver_rate: caregiverData.rateMin,
+            caregiver_pic: caregiverData.profilePic,
+            patient_id: patientSelect.value,
+            patient_name: patientSelect.options[patientSelect.selectedIndex].dataset.name || 'Self',
+            service_type: document.getElementById('serviceType').value,
+            service_type_label: document.getElementById('serviceType').options[document.getElementById('serviceType').selectedIndex].text,
+            date: document.getElementById('bookingDate').value,
+            start_time: selectedTimeInput.value,
+            duration_hours: parseInt(durationSelect.value),
+            notes: document.getElementById('notes').value,
+            total_price: parseInt(totalPriceDisplay.textContent)
+        };
+        
+        console.log('Booking data:', formData);
+        
+        try {
+            // Send to Flask API to create booking
+            const response = await fetch('/api/create-booking', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // Store booking ID for summary page
+                formData.booking_id = result.booking_id;
+                sessionStorage.setItem('pendingBooking', JSON.stringify(formData));
+                window.location.href = '/booking-summary';
+            } else {
+                alert(result.message || 'Failed to create booking');
+                continueBtn.textContent = originalText;
+                continueBtn.disabled = false;
+            }
+        } catch (error) {
+            console.error('Booking error:', error);
+            // Fallback: Store locally and proceed
+            sessionStorage.setItem('pendingBooking', JSON.stringify(formData));
+            window.location.href = '/booking-summary';
+        }
+    }
+    
+    // Hide errors on input
+    document.getElementById('serviceType').addEventListener('change', function() {
+        document.getElementById('serviceError').classList.remove('show');
+    });
+    
+    document.getElementById('bookingDate').addEventListener('change', function() {
+        document.getElementById('dateError').classList.remove('show');
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,1 @@
+pip install Django==5.2.7 djangorestframework django-cors-headers django-filter python-dotenv mysqlclient

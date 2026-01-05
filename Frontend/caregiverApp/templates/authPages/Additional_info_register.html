@@ -1,0 +1,381 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav=false %}
+
+{% block content %}
+
+<style>
+body {
+    font-family: "Inter", sans-serif;
+    background: #fff;
+}
+
+.page-container {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 30px 20px 150px;
+    min-height: 100vh;
+}
+
+@media (min-width: 900px) {
+    .page-container {
+        max-width: 520px;
+        padding-top: 50px;
+    }
+}
+
+.title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: #6b7280;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.separator {
+    width: 100%;
+    height: 1px;
+    background: #e5e7eb;
+    margin-bottom: 28px;
+}
+
+.label {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #374151;
+}
+
+.checkbox-container {
+    margin-bottom: 20px;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.checkbox-item input[type="checkbox"] {
+    margin-right: 10px;
+    width: 18px;
+    height: 18px;
+    accent-color: #0047c3;
+}
+
+.checkbox-item label {
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+}
+
+.radio-container {
+    margin-bottom: 20px;
+}
+
+.radio-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.radio-item input[type="radio"] {
+    margin-right: 10px;
+    width: 18px;
+    height: 18px;
+    accent-color: #0047c3;
+}
+
+.radio-item label {
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+}
+
+.select-box {
+    width: 100%;
+    border: 1.5px solid #cfd5e0;
+    border-radius: 14px;
+    padding: 15px 18px;
+    margin-bottom: 26px;
+    font-size: 15px;
+    background: #fff;
+    outline: none;
+    cursor: pointer;
+}
+
+.select-box:focus {
+    border-color: #0047c3;
+}
+
+.bottom-btn-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    gap: 12px;
+}
+
+.back-btn, .next-btn {
+    flex: 1;
+    background: #0047c3;
+    color: white;
+    padding: 16px 0;
+    border-radius: 32px;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.back-btn {
+    background: #fff;
+    color: #0047c3;
+    border: 2px solid #0047c3;
+}
+
+.next-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (min-width: 900px) {
+    .bottom-btn-container {
+        margin-top: 30px;
+    }
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1f2937;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1001;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.toast.success { background: #059669; }
+.toast.error { background: #dc2626; }
+</style>
+
+<div class="page-container">
+
+    <div class="title">Additional info</div>
+    <div class="subtitle">
+        Please provide the additional information required for your profile.
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- Qualifications -->
+    <div class="label">I have the following qualification(s):</div>
+    <div class="checkbox-container" id="qualifications">
+        <div class="checkbox-item">
+            <input type="checkbox" id="nursing_degree" value="Degree of Nursing">
+            <label for="nursing_degree">Degree of Nursing</label>
+        </div>
+        <div class="checkbox-item">
+            <input type="checkbox" id="social_work_degree" value="Degree on social work / mental health">
+            <label for="social_work_degree">Degree on social work / mental health</label>
+        </div>
+        <div class="checkbox-item">
+            <input type="checkbox" id="aged_care_cert" value="Certificate in Aged Care">
+            <label for="aged_care_cert">Certificate in Aged Care</label>
+        </div>
+        <div class="checkbox-item">
+            <input type="checkbox" id="disability_cert" value="Certificate in Disability Support">
+            <label for="disability_cert">Certificate in Disability Support</label>
+        </div>
+        <div class="checkbox-item">
+            <input type="checkbox" id="other_qual" value="Other">
+            <label for="other_qual">Other</label>
+        </div>
+    </div>
+
+    <!-- Working with children check -->
+    <div class="label">Do you have a valid working with children's check (WWCC)?*</div>
+    <div class="radio-container">
+        <div class="radio-item">
+            <input type="radio" id="wwcc_yes" name="wwcc" value="yes">
+            <label for="wwcc_yes">Yes</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="wwcc_no" name="wwcc" value="no">
+            <label for="wwcc_no">No</label>
+        </div>
+    </div>
+
+    <!-- NDIS Worker Screening Check -->
+    <div class="label">Do you have a NDIS worker screening check done?*</div>
+    <div class="radio-container">
+        <div class="radio-item">
+            <input type="radio" id="ndis_yes" name="ndis" value="yes">
+            <label for="ndis_yes">Yes</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="ndis_no" name="ndis" value="no">
+            <label for="ndis_no">No</label>
+        </div>
+    </div>
+
+    <!-- First Aid Training -->
+    <div class="label">Do you have First AID training done?*</div>
+    <div class="radio-container">
+        <div class="radio-item">
+            <input type="radio" id="first_aid_yes" name="first_aid" value="yes">
+            <label for="first_aid_yes">Yes</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="first_aid_no" name="first_aid" value="no">
+            <label for="first_aid_no">No</label>
+        </div>
+    </div>
+
+    <!-- Disability Support Worker Role -->
+    <div class="label">Disability support worker role:*</div>
+    <select class="select-box" id="work_role" name="work_role">
+        <option value="">Select role</option>
+        <option value="full_time">Full time</option>
+        <option value="part_time">Part time</option>
+        <option value="casual">Casual</option>
+    </select>
+
+    <!-- Preferred Work Area -->
+    <div class="label">Preferred work area:*</div>
+    <select class="select-box" id="work_area" name="work_area">
+        <option value="">Select area</option>
+        <option value="Bendigo, VIC 3550">Bendigo, VIC 3550</option>
+        <option value="Melbourne, VIC 3000">Melbourne, VIC 3000</option>
+        <option value="Geelong, VIC 3220">Geelong, VIC 3220</option>
+        <option value="Sydney, NSW 2000">Sydney, NSW 2000</option>
+        <option value="Brisbane, QLD 4000">Brisbane, QLD 4000</option>
+    </select>
+
+    <!-- BACK & NEXT BUTTONS -->
+    <div class="bottom-btn-container">
+        <button class="back-btn" onclick="window.location.href='/qa-register'">Back</button>
+        <button class="next-btn" id="nextBtn" onclick="saveAndContinue()">Next</button>
+    </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+function saveAndContinue() {
+    // Validate required fields
+    const wwcc = document.querySelector('input[name="wwcc"]:checked');
+    const ndis = document.querySelector('input[name="ndis"]:checked');
+    const firstAid = document.querySelector('input[name="first_aid"]:checked');
+    const workRole = document.getElementById('work_role').value;
+    const workArea = document.getElementById('work_area').value;
+    
+    if (!wwcc) {
+        showToast('Please answer about WWCC', 'error');
+        return;
+    }
+    
+    if (!ndis) {
+        showToast('Please answer about NDIS check', 'error');
+        return;
+    }
+    
+    if (!firstAid) {
+        showToast('Please answer about First Aid', 'error');
+        return;
+    }
+    
+    if (!workRole) {
+        showToast('Please select work role', 'error');
+        return;
+    }
+    
+    if (!workArea) {
+        showToast('Please select work area', 'error');
+        return;
+    }
+    
+    // Get qualifications
+    const qualifications = [];
+    document.querySelectorAll('#qualifications input[type="checkbox"]:checked').forEach(cb => {
+        qualifications.push(cb.value);
+    });
+    
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.disabled = true;
+    nextBtn.innerHTML = '<div class="btn-spinner"></div> Saving...';
+    
+    const payload = {
+        qualifications: qualifications,
+        wwcc: wwcc.value,
+        ndis: ndis.value,
+        first_aid: firstAid.value,
+        work_role: workRole,
+        work_area: workArea
+    };
+    
+    fetch('/api/save-additional-info', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Redirect to services offered page
+            window.location.href = '/service-offered';
+        } else {
+            showToast(data.message || 'Failed to save', 'error');
+            nextBtn.disabled = false;
+            nextBtn.innerHTML = 'Next';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Network error', 'error');
+        nextBtn.disabled = false;
+        nextBtn.innerHTML = 'Next';
+    });
+}
+
+function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+
+{% endblock %}

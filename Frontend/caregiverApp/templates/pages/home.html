@@ -1,0 +1,545 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav=true %}
+{% block content %}
+
+<style>
+/* ===== Base ===== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #f6f7fb;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    color: #1c1c1e;
+}
+
+.page-wrapper {
+    margin: 0 auto;
+    padding: 16px;
+    padding-bottom: 100px;
+}
+
+/* ===== HEADER ===== */
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.location-label {
+    font-size: 12px;
+    color: #ff7a00;
+}
+
+.location-value {
+    font-size: 20px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chat-icon {
+    width: 42px;
+    height: 42px;
+    background: #fff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    font-size: 18px;
+}
+
+/* ===== Availability ===== */
+.availability-section {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    margin-bottom: 24px;
+}
+
+.availability-section .label {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.status-container {
+    text-align: right;
+}
+
+.status-available {
+    color: #22c55e;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.status-date {
+    display: block;
+    font-size: 13px;
+    color: #8e8e93;
+}
+
+.availability-section button {
+    margin-top: 6px;
+    background: #fff4ec;
+    border: none;
+    color: #ff7a00;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* ===== Shift Manage Container ===== */
+.shift-manage-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.shift-manage-container > div {
+    width: 100%;
+}
+
+/* ===== Section Header ===== */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    margin-top: 24px;
+}
+
+.section-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.section-header a {
+    font-size: 14px;
+    color: #ff7a00;
+    text-decoration: none;
+}
+
+/* ===== Cards Container ===== */
+.shifts-container,
+.pending-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ===== Cards ===== */
+.shift-item,
+.pending-shift-item {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+    width: 100%;
+}
+
+.shift-item img,
+.pending-shift-item img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.shift-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.shift-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shift-time {
+    font-size: 13px;
+    color: #8e8e93;
+}
+
+/* Duration pill */
+.shift-duration {
+    font-size: 13px;
+    background: #f2f3f7;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+/* ===== Pending accept ===== */
+.pending-shift-item button {
+    background: #e9f9f0;
+    border: none;
+    color: #22c55e;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* ===== Reviews ===== */
+.reviews-container {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 40px;
+}
+
+.reviews-container::-webkit-scrollbar {
+    display: none;
+}
+
+.review-item {
+    min-width: 260px;
+    max-width: 330px;
+    max-height: 250px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+    flex-shrink: 0;
+}
+
+.review-rating {
+    color: #ffb703;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.reviewer-name {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 6px;
+}
+
+.review-text {
+    font-size: 14px;
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+/* ============================================
+   RESPONSIVE STYLES
+   ============================================ */
+
+/* Tablet and above */
+@media (min-width: 768px) {
+    .page-wrapper {
+        max-width: 100%;
+        padding: 24px 40px;
+        padding-bottom: 40px;
+    }
+
+    .reviews-container {
+        overflow-x: auto;
+    }
+
+    .review-item {
+        min-width: 280px;
+    }
+}
+
+/* Laptop - Side by side layout */
+@media (min-width: 1024px) {
+    .page-wrapper {
+        padding: 32px 60px;
+    }
+
+    .shift-manage-container {
+        flex-direction: row;
+        gap: 24px;
+    }
+
+    .shift-manage-container > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .section-header {
+        margin-top: 0;
+    }
+}
+
+/* Desktop */
+@media (min-width: 1280px) {
+    .page-wrapper {
+        padding: 40px 80px;
+    }
+
+    .shift-manage-container {
+        gap: 32px;
+    }
+
+    .section-header h3 {
+        font-size: 18px;
+    }
+
+    .shift-item img,
+    .pending-shift-item img {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+/* Large Desktop */
+@media (min-width: 1440px) {
+    .page-wrapper {
+        padding: 48px 100px;
+    }
+
+    .shift-manage-container {
+        gap: 40px;
+    }
+
+    .shifts-container,
+    .pending-container {
+        gap: 14px;
+    }
+
+    .shift-item,
+    .pending-shift-item {
+        padding: 16px;
+    }
+
+    .reviews-container {
+        gap: 16px;
+    }
+
+    .review-item {
+        min-width: 300px;
+        padding: 20px;
+    }
+}
+
+/* Extra Large Desktop */
+@media (min-width: 1600px) {
+    .page-wrapper {
+        padding: 48px 120px;
+    }
+
+    .shift-manage-container {
+        gap: 48px;
+    }
+}
+
+/* Small phones */
+@media (max-width: 374px) {
+    .page-wrapper {
+        padding: 12px;
+    }
+
+    .location-value {
+        font-size: 18px;
+    }
+
+    .availability-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .status-container {
+        text-align: left;
+        width: 100%;
+    }
+
+    .shift-item img,
+    .pending-shift-item img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .shift-name {
+        font-size: 14px;
+    }
+
+    .shift-time {
+        font-size: 12px;
+    }
+
+    .review-item {
+        min-width: 220px;
+    }
+}
+</style>
+
+<div class="page-wrapper">
+
+    <!-- Top Header -->
+    <div class="top-header">
+        <div>
+            <div class="location-label">Your location</div>
+            <div class="location-value">
+                Thane, Mumbai <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+        <div class="chat-icon">
+            <i class="far fa-comment-dots"></i>
+        </div>
+    </div>
+
+    <!-- Availability -->
+    <div class="availability-section">
+        <div>
+            <div class="label">My Availability</div>
+            <span class="status-available">Available</span>
+            <span class="status-date">Till 26th January</span>
+        </div>
+        <div class="status-container">
+            <button>Change</button>
+        </div>
+    </div>
+
+    <!-- Shift Manage Container -->
+    <div class="shift-manage-container">
+        <div>
+            <!-- Upcoming Shifts -->
+            <div class="section-header">
+                <h3>Upcoming Shifts</h3>
+                <a href="#">View all</a>
+            </div>
+
+            <div class="shifts-container">
+                <div class="shift-item">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg">
+                    <div class="shift-details">
+                        <div class="shift-name">Paula Mora</div>
+                        <div class="shift-time">Oct 17, 2023 · 1:55 am</div>
+                    </div>
+                    <div class="shift-duration">2 hr</div>
+                </div>
+
+                <div class="shift-item">
+                    <img src="https://randomuser.me/api/portraits/women/65.jpg">
+                    <div class="shift-details">
+                        <div class="shift-name">Stephanie Sharkey</div>
+                        <div class="shift-time">Oct 17, 2023 · 1:55 am</div>
+                    </div>
+                    <div class="shift-duration">2 hr</div>
+                </div>
+
+                <div class="shift-item">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg">
+                    <div class="shift-details">
+                        <div class="shift-name">Alex Buckmaster</div>
+                        <div class="shift-time">Oct 17, 2023 · 1:55 am</div>
+                    </div>
+                    <div class="shift-duration">2 hr</div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <!-- Pending -->
+            <div class="section-header">
+                <h3>Pending Shift Requests</h3>
+                <a href="#">View all</a>
+            </div>
+
+            <div class="pending-container">
+                <div class="pending-shift-item">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg">
+                    <div class="shift-details">
+                        <div class="shift-name">Paula Mora</div>
+                        <div class="shift-time">Oct 17, 2023 · 1:55 am</div>
+                    </div>
+                    <button>✓</button>
+                </div>
+
+                <div class="pending-shift-item">
+                    <img src="https://randomuser.me/api/portraits/women/65.jpg">
+                    <div class="shift-details">
+                        <div class="shift-name">Stephanie Sharkey</div>
+                        <div class="shift-time">Oct 17, 2023 · 1:55 am</div>
+                    </div>
+                    <button>✓</button>
+                </div>
+
+                <div class="pending-shift-item">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg">
+                    <div class="shift-details">
+                        <div class="shift-name">Alex Buckmaster</div>
+                        <div class="shift-time">Oct 17, 2023 · 1:55 am</div>
+                    </div>
+                    <button>✓</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="section-header">
+        <h3>Recent reviews</h3>
+        <a href="{{ url_for('my_review') }}">View all</a>
+    </div>
+
+    <div class="reviews-container">
+        <div class="review-item">
+            <div class="review-rating">⭐ 4.5</div>
+            <div class="reviewer-name">Reviewed by Kim A.</div>
+            <div class="review-text">
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+            </div>
+        </div>
+
+        <div class="review-item">
+            <div class="review-rating">⭐ 5.0</div>
+            <div class="reviewer-name">Reviewed by John B.</div>
+            <div class="review-text">
+                Quisque ultrices lobortis elit sed euismod. Duis in ultrices dolor.
+            </div>
+        </div>
+
+        <div class="review-item">
+            <div class="review-rating">⭐ 4.5</div>
+            <div class="reviewer-name">Reviewed by Kim A.</div>
+            <div class="review-text">
+                Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie.
+            </div>
+        </div>
+
+        <div class="review-item">
+            <div class="review-rating">⭐ 5.0</div>
+            <div class="reviewer-name">Reviewed by John B.</div>
+            <div class="review-text">
+                Quisque ultrices lobortis elit sed euismod. Duis in ultrices dolor.
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav = false %}
+{% block page_class %}patient-chat{% endblock %}
+{% block content %}
+
+<!-- CHAT HEADER -->
+<div class="chat-header">
+    <div class="header-left">
+        <a href="{{ url_for('home') }}" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+
+        <img src="https://randomuser.me/api/portraits/women/2.jpg" alt="Priya Singh" class="rounded-3" style="width: 50px; height: 50px; object-fit: cover; border: 2px solid #fc9255; border-radius: 10px; margin-right: 10px;" />
+
+        <div>
+            <h4 class="chat-username">John Doe</h4>
+            <div class="chat-status">
+                <span class="status-dot"></span>
+                <span class="online-text">Just now</span>
+            </div>
+        </div>
+    </div>
+
+<a class="close-chat-btn"
+   href="
+   {% if request.args.get('from_page') == 'caregiver' %}
+        {{ url_for('caregiver_details', id=request.args.get('id')) }}
+   {% elif request.args.get('from_page') == 'messages' %}
+        {{ url_for('messages') }}
+   {% else %}
+        {{ url_for('home') }}
+   {% endif %}
+   ">
+    <i class="fas fa-xmark"></i>
+</a>
+</div>
+
+
+<!-- CHAT BODY -->
+<div class="chat-body">
+
+    <!-- Received -->
+    <div class="msg-block">
+        <div class="sender-name">Phoenix Baker</div>
+        <div class="msg received">Thanks everyone! Almost there.</div>
+        <div class="msg-time">10:16am</div>
+    </div>
+
+    <div class="msg-block">
+        <div class="sender-name">Phoenix Baker</div>
+        <div class="msg received">Hey team, I’ve finished with the requirements doc!</div>
+        <div class="msg-time">11:40am</div>
+    </div>
+
+    <!-- File -->
+    <div class="msg-block">
+        <div class="sender-name">Phoenix Baker</div>
+
+        <div class="file-box">
+            <i class="fas fa-file-pdf"></i>
+            <div class="file-text">
+                <strong>Tech requirements.pdf</strong><br/>
+                <span>1.2 MB</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sent -->
+    <div class="msg-block sent-block">
+        <div class="msg sent">Awesome. Thanks!</div>
+        <div class="msg-time">11:41am</div>
+    </div>
+
+    <div class="msg-block">
+        <div class="sender-name">Phoenix Baker</div>
+        <div class="msg received">Good timing — was just looking at this.</div>
+        <div class="msg-time">11:44am</div>
+    </div>
+
+    <!-- Date line -->
+    <div class="day-separator">Today</div>
+
+    <div class="msg-block">
+        <div class="sender-name">Phoenix Baker</div>
+        <div class="msg received">Hey Olivia, can you please review the latest design when you can?</div>
+        <div class="msg-time">2:20pm</div>
+    </div>
+
+    <div class="msg-block sent-block">
+        <div class="msg sent">Sure thing, I’ll have a look today.</div>
+        <div class="msg-time">2:20pm</div>
+    </div>
+
+</div>
+
+<!-- CHAT INPUT -->
+<div class="chat-input">
+    <input type="text" placeholder="Message">
+    <button><i class="fas fa-paper-plane"></i></button>
+</div>
+
+{% endblock %}

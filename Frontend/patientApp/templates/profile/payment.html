@@ -1,0 +1,161 @@
+{% extends "layout.html" %}
+
+{% block page_class %}payment-method-page{% endblock %}
+
+{% block content %}
+
+<style>
+body {
+    background: #fff;
+    font-family: "Inter", sans-serif;
+}
+
+/* ===== MAIN WRAPPER ===== */
+.payment-wrapper {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 20px 18px 140px;
+}
+
+/* Desktop → keep centered & clean */
+@media (min-width: 900px) {
+    .payment-wrapper {
+        max-width: 520px;
+        padding-top: 40px;
+    }
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.top-bar h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* ===== PAYMENT CARDS ===== */
+.payment-card {
+    width: 95%;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: 0px 4px 14px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+    text-decoration: none;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #dce9ff;
+    margin-right: 14px;
+}
+
+.card-content {
+    flex: 1;
+}
+
+.card-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.card-number {
+    color: #6f7b87;
+    font-size: 14px;
+}
+
+.primary-badge {
+    font-size: 12px;
+    padding: 1px 10px;
+    border-radius: 12px;
+    border: 1px solid #0d4dba;
+    color: #0d4dba;
+}
+
+.expiry {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+}
+
+/* ===== BOTTOM BUTTON ===== */
+.bottom-btn-container {
+    position: fixed;
+    bottom: 79px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.bottom-btn {
+    width: fit-content;
+    background: #004fbd;
+    color: #fff;
+    padding: 15px 10px;
+    border-radius: 30px;
+    font-size: 16px;
+    border: none;
+}
+
+/* Desktop center button */
+@media (min-width: 900px) {
+    .bottom-btn {
+        max-width: 430px;
+    }
+    
+}
+</style>
+
+
+<div class="payment-wrapper">
+
+    <div class="top-bar">
+        <a href="{{ url_for('profile') }}"><i class="fas fa-chevron-left"></i></a>
+        <h3>My Payment Method</h3>
+    </div>
+
+    <a href="{{ url_for('edit_payment') }}" class="payment-card">
+        <div class="avatar"></div>
+        <div class="card-content">
+            <div class="card-name">
+                Samarth Patel <span class="primary-badge">Primary</span>
+            </div>
+            <div class="card-number">1234-XXXX-XXXX-1234</div>
+        </div>
+        <div class="expiry">12/25</div>
+    </a>
+
+    <a href="{{ url_for('edit_payment') }}" class="payment-card">
+        <div class="avatar"></div>
+        <div class="card-content">
+            <div class="card-name">Samarth Patel</div>
+            <div class="card-number">1234-XXXX-XXXX-1234</div>
+        </div>
+        <div class="expiry">12/25</div>
+    </a>
+
+</div>
+
+<!-- FIXED BOTTOM BUTTON -->
+<div class="bottom-btn-container">
+    <a href="{{ url_for('add_payment') }}">
+        <button class="bottom-btn">Add new payment method</button>
+    </a>
+</div>
+
+{% endblock %}

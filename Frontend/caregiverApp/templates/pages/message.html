@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block title %}Messages{% endblock %}
+
+
+{% block content %}
+<style>
+/* Message Item Styles */
+.messages-list {
+  margin-top: 20px;
+}
+
+.message-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.message-avatar img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.message-details {
+  flex-grow: 1;
+}
+
+.message-name {
+  font-weight: bold;
+  display: block;
+}
+
+.message-time {
+  font-size: 12px;
+  color: #888;
+}
+
+.message-status {
+  margin-left: 10px;
+}
+
+.status-icon {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #aaa;
+}
+
+.status-icon.active {
+  background-color: #00cc00;
+}
+
+.status-icon.unread {
+  background-color: #ffcc00;
+}
+
+/* Mobile View */
+@media (max-width: 480px) {
+  .message-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .message-details {
+    margin-top: 5px;
+  }
+}
+
+/* Desktop View */
+@media (min-width: 481px) {
+  .message-item {
+    flex-direction: row;
+  }
+
+  .message-details {
+    margin-left: 10px;
+  }
+}
+</style>
+
+<div class="container">
+  <div class="messages-list">
+    {% for message in messages %}
+    <div class="message-item">
+      <div class="message-avatar">
+        <img src="https://randomuser.me/api/portraits/men/{{ message.avatar_url }}.jpg" src="" alt="{{ message.name }}">
+      </div>
+      <div class="message-details">
+        <span class="message-name">{{ message.name }}</span>
+        <span class="message-time">{{ message.time }}</span>
+      </div>
+      <div class="message-status">
+        <span class="status-icon {{ message.status }}"></span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

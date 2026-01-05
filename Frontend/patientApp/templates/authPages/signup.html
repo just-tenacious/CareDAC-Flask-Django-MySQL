@@ -1,0 +1,1017 @@
+{% extends "base-auth.html" %}
+
+{% block title %}Sign Up - {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ==================== MINIMAL CUSTOM STYLES ==================== */
+  body {
+    background-color: #f9fafb;
+  }
+
+  .signup-container {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+
+  .signup-card {
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .password-toggle {
+    cursor: pointer;
+    color: #6b7280;
+  }
+
+  .password-toggle:hover {
+    color: #1d4ed8;
+  }
+
+  /* Date input styling */
+  input[type="date"] {
+    position: relative;
+    cursor: pointer;
+  }
+
+  /* Calendar icon styling */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+    font-size: 1.1rem;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+
+  /* Remove default date input clear button */
+  input[type="date"]::-webkit-clear-button {
+    display: none;
+  }
+
+  /* Checked radio/checkbox color */
+  .form-check-input:checked {
+    background-color: #ff7b00;
+    border-color: #ff7b00;
+  }
+
+  /* ==================== VALIDATION STYLES ==================== */
+  .validation-message {
+    font-size: 0.8rem;
+    margin-top: 0.35rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: all 0.2s ease;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .validation-message.show {
+    opacity: 1;
+    transform: translateY(0);
+    height: auto;
+    padding-top: 0.25rem;
+  }
+
+  .validation-message.error {
+    color: #dc3545;
+  }
+
+  .validation-message.success {
+    color: #198754;
+  }
+
+  .validation-message.warning {
+    color: #fd7e14;
+  }
+
+  .validation-message i {
+    font-size: 0.75rem;
+  }
+
+  /* Input states */
+  .input-group.is-valid .form-control,
+  .input-group.is-valid .input-group-text,
+  .input-group.is-valid .btn {
+    border-color: #198754 !important;
+  }
+
+  .input-group.is-invalid .form-control,
+  .input-group.is-invalid .input-group-text,
+  .input-group.is-invalid .btn {
+    border-color: #dc3545 !important;
+  }
+
+  .input-group.is-warning .form-control,
+  .input-group.is-warning .input-group-text,
+  .input-group.is-warning .btn {
+    border-color: #fd7e14 !important;
+  }
+
+  /* Password strength meter */
+  .password-strength {
+    height: 4px;
+    border-radius: 2px;
+    margin-top: 0.5rem;
+    background-color: #e9ecef;
+    overflow: hidden;
+  }
+
+  .password-strength-bar {
+    height: 100%;
+    width: 0%;
+    transition: all 0.3s ease;
+    border-radius: 2px;
+  }
+
+  .password-strength-bar.weak {
+    width: 25%;
+    background-color: #dc3545;
+  }
+
+  .password-strength-bar.fair {
+    width: 50%;
+    background-color: #fd7e14;
+  }
+
+  .password-strength-bar.good {
+    width: 75%;
+    background-color: #ffc107;
+  }
+
+  .password-strength-bar.strong {
+    width: 100%;
+    background-color: #198754;
+  }
+
+  .password-requirements {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.5rem;
+  }
+
+  .password-requirements ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0 0;
+  }
+
+  .password-requirements li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .password-requirements li i {
+    font-size: 0.7rem;
+  }
+
+  .password-requirements li.valid {
+    color: #198754;
+  }
+
+  .password-requirements li.invalid {
+    color: #6b7280;
+  }
+
+  /* Terms checkbox validation */
+  .terms-validation {
+    font-size: 0.8rem;
+    color: #dc3545;
+    margin-top: 0.25rem;
+    display: none;
+  }
+
+  .terms-validation.show {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  @media (max-width: 576px) {
+    .signup-container {
+      padding: 1rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container signup-container">
+  <div class="signup-card">
+    
+    <!-- Card -->
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="card-body p-4 p-md-5">
+        
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <h2 class="fw-bold mb-2" id="signup-title" style="text-align: left;">Sign Up</h2>
+          <p class="text-muted mb-0" id="welcome-text" style="text-align: left;">Welcome to CareDac</p>
+        </div>
+
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+
+        <!-- Signup Form -->
+        <form id="signupForm" novalidate>
+
+          <!-- Full Name -->
+          <div class="mb-3">
+            <label for="fullName" class="form-label fw-semibold" id="label-name">Full Name</label>
+            <div class="input-group" id="fullName-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-person text-muted"></i>
+              </span>
+              <input 
+                type="text" 
+                id="fullName"
+                name="fullName"
+                class="form-control border-start-0" 
+                placeholder="Enter full name" 
+                required
+              />
+            </div>
+            <div class="validation-message" id="fullName-validation">
+              <i class="bi bi-exclamation-circle"></i>
+              <span></span>
+            </div>
+          </div>
+
+          <!-- Date of Birth -->
+          <div class="mb-3">
+            <label for="dob" class="form-label fw-semibold" id="label-dob">Date of Birth</label>
+            <div class="input-group" id="dob-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-calendar3 text-muted"></i>
+              </span>
+              <input 
+                type="date" 
+                id="dob"
+                name="dob"
+                class="form-control border-start-0" 
+                max=""
+                min=""
+                required
+              />
+            </div>
+            <div class="validation-message" id="dob-validation">
+              <i class="bi bi-exclamation-circle"></i>
+              <span></span>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold" id="label-email">Email</label>
+            <div class="input-group" id="email-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-envelope text-muted"></i>
+              </span>
+              <input 
+                type="email" 
+                id="email"
+                name="email"
+                class="form-control border-start-0" 
+                placeholder="Enter email" 
+                required
+              />
+            </div>
+            <div class="validation-message" id="email-validation">
+              <i class="bi bi-exclamation-circle"></i>
+              <span></span>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label for="password" class="form-label fw-semibold" id="label-password">Password</label>
+            <div class="input-group" id="password-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-lock text-muted"></i>
+              </span>
+              <input 
+                type="password" 
+                id="password"
+                name="password"
+                class="form-control border-start-0 border-end-0" 
+                placeholder="Enter password"
+                required
+              />
+              <button 
+                class="btn border bg-white password-toggle" 
+                type="button" 
+                onclick="togglePassword('password', this)"
+                tabindex="-1"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            
+           
+            <div class="validation-message" id="password-validation">
+              <i class="bi bi-exclamation-circle"></i>
+              <span></span>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label fw-semibold" id="label-confirm">Confirm Password</label>
+            <div class="input-group" id="confirmPassword-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-lock text-muted"></i>
+              </span>
+              <input 
+                type="password" 
+                id="confirmPassword"
+                name="confirmPassword"
+                class="form-control border-start-0 border-end-0" 
+                placeholder="Confirm password"
+                required
+              />
+              <button 
+                class="btn border bg-white password-toggle" 
+                type="button" 
+                onclick="togglePassword('confirmPassword', this)"
+                tabindex="-1"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="validation-message" id="confirmPassword-validation">
+              <i class="bi bi-exclamation-circle"></i>
+              <span></span>
+            </div>
+          </div>
+
+          <!-- Mobile Number -->
+          <div class="mb-3">
+            <label for="mobile" class="form-label fw-semibold" id="label-mobile">Mobile Number</label>
+            <div class="input-group" id="mobile-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-telephone text-muted"></i>
+              </span>
+              <input 
+                type="tel" 
+                id="mobile"
+                name="mobile"
+                class="form-control border-start-0" 
+                placeholder="Enter mobile number" 
+                pattern="[0-9]{10,15}"
+                required
+              />
+            </div>
+            <div class="validation-message" id="mobile-validation">
+              <i class="bi bi-exclamation-circle"></i>
+              <span></span>
+            </div>
+          </div>
+
+          <!-- Gender -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold mb-2" id="label-gender">Gender</label>
+            <div class="d-flex gap-3 flex-wrap">
+              <div class="form-check">
+                <input 
+                  class="form-check-input" 
+                  type="radio" 
+                  name="gender" 
+                  id="male" 
+                  value="Male" 
+                  checked
+                />
+                <label class="form-check-label fw-semibold" for="male" id="label-male">
+                  Male
+                </label>
+              </div>
+              <div class="form-check">
+                <input 
+                  class="form-check-input" 
+                  type="radio" 
+                  name="gender" 
+                  id="female" 
+                  value="Female"
+                />
+                <label class="form-check-label fw-semibold" for="female" id="label-female">
+                  Female
+                </label>
+              </div>
+              <div class="form-check">
+                <input 
+                  class="form-check-input" 
+                  type="radio" 
+                  name="gender" 
+                  id="nonbinary" 
+                  value="Non-Binary"
+                />
+                <label class="form-check-label fw-semibold" for="nonbinary" id="label-nonbinary">
+                  Non-Binary
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Terms and Conditions -->
+          <div class="mb-4">
+            <div class="form-check">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                id="terms-check"
+                required
+              />
+              <label class="form-check-label small" for="terms-check" id="label-terms">
+                By continuing, you agree to our Terms and Conditions
+              </label>
+            </div>
+            <div class="terms-validation" id="terms-validation">
+              <i class="bi bi-exclamation-circle"></i>
+              <span>You must accept the terms and conditions</span>
+            </div>
+          </div>
+
+          <!-- Sign Up Button -->
+          <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-semibold mb-3" id="btn-signup">
+            Sign Up
+          </button>
+
+          <!-- Divider -->
+          <div class="text-center">
+            <small class="text-muted" id="label-login-text">Already have an account?</small>
+            <a href="/login" class="text-primary text-decoration-none fw-semibold ms-1">Login</a>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ==================== SET DATE CONSTRAINTS ====================
+  const dobInput = document.getElementById('dob');
+  const today = new Date();
+  
+  // Set max date to today (can't select future dates)
+  const maxDate = today.toISOString().split('T')[0];
+  dobInput.setAttribute('max', maxDate);
+  
+  // Set minimum date to 120 years ago (reasonable maximum age)
+  const minAgeDate = new Date();
+  minAgeDate.setFullYear(minAgeDate.getFullYear() - 120);
+  const minDate = minAgeDate.toISOString().split('T')[0];
+  dobInput.setAttribute('min', minDate);
+
+  // ==================== PASSWORD TOGGLE ====================
+  function togglePassword(id, el) {
+    const input = document.getElementById(id);
+    const icon = el.querySelector("i");
+    
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.replace("bi-eye", "bi-eye-slash");
+    } else {
+      input.type = "password";
+      icon.classList.replace("bi-eye-slash", "bi-eye");
+    }
+  }
+
+  // ==================== VALIDATION HELPER FUNCTIONS ====================
+  function showValidation(fieldId, message, type = 'error') {
+    const validationEl = document.getElementById(`${fieldId}-validation`);
+    const inputGroup = document.getElementById(`${fieldId}-group`);
+    const icon = validationEl.querySelector('i');
+    const span = validationEl.querySelector('span');
+    
+    // Remove all classes
+    validationEl.classList.remove('error', 'success', 'warning');
+    inputGroup.classList.remove('is-valid', 'is-invalid', 'is-warning');
+    
+    // Add appropriate classes
+    validationEl.classList.add(type);
+    span.textContent = message;
+    
+    // Update icon
+    if (type === 'success') {
+      icon.className = 'bi bi-check-circle';
+      inputGroup.classList.add('is-valid');
+    } else if (type === 'warning') {
+      icon.className = 'bi bi-exclamation-triangle';
+      inputGroup.classList.add('is-warning');
+    } else {
+      icon.className = 'bi bi-exclamation-circle';
+      inputGroup.classList.add('is-invalid');
+    }
+    
+    validationEl.classList.add('show');
+  }
+
+  function hideValidation(fieldId) {
+    const validationEl = document.getElementById(`${fieldId}-validation`);
+    const inputGroup = document.getElementById(`${fieldId}-group`);
+    
+    validationEl.classList.remove('show');
+    inputGroup.classList.remove('is-valid', 'is-invalid', 'is-warning');
+  }
+
+  function clearAllValidations() {
+    const fields = ['fullName', 'dob', 'email', 'password', 'confirmPassword', 'mobile'];
+    fields.forEach(field => hideValidation(field));
+    document.getElementById('terms-validation').classList.remove('show');
+  }
+
+  // ==================== FIELD VALIDATORS ====================
+  const validators = {
+    fullName: {
+      validate: (value) => {
+        value = value.trim();
+        if (!value) {
+          return { valid: false, message: 'Full name is required', type: 'error' };
+        }
+        if (value.length < 2) {
+          return { valid: false, message: 'Name must be at least 2 characters', type: 'error' };
+        }
+        if (value.length > 100) {
+          return { valid: false, message: 'Name must not exceed 100 characters', type: 'error' };
+        }
+        if (!/^[a-zA-Z\s'-]+$/.test(value)) {
+          return { valid: false, message: 'Name can only contain letters, spaces, hyphens and apostrophes', type: 'error' };
+        }
+        return { valid: true, message: 'Looks good!', type: 'success' };
+      }
+    },
+    
+    dob: {
+      validate: (value) => {
+        if (!value) {
+          return { valid: false, message: 'Date of birth is required', type: 'error' };
+        }
+        
+        const birthDate = new Date(value);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const monthDiff = today.getMonth() - birthDate.getMonth();
+        
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+          age--;
+        }
+        
+        if (birthDate > today) {
+          return { valid: false, message: 'Date of birth cannot be in the future', type: 'error' };
+        }
+        if (age < 13) {
+          return { valid: false, message: 'You must be at least 13 years old to register', type: 'error' };
+        }
+        if (age > 120) {
+          return { valid: false, message: 'Please enter a valid date of birth', type: 'error' };
+        }
+        if (age < 18) {
+          return { valid: true, message: `Age: ${age} years (Parental consent may be required)`, type: 'warning' };
+        }
+        return { valid: true, message: `Age: ${age} years`, type: 'success' };
+      }
+    },
+    
+    email: {
+      validate: (value) => {
+        value = value.trim();
+        if (!value) {
+          return { valid: false, message: 'Email address is required', type: 'error' };
+        }
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+          return { valid: false, message: 'Please enter a valid email address', type: 'error' };
+        }
+        
+        // Check for common typos
+        const commonDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com'];
+        const domain = value.split('@')[1]?.toLowerCase();
+        const typoSuggestions = {
+          'gmial.com': 'gmail.com',
+          'gmal.com': 'gmail.com',
+          'gamil.com': 'gmail.com',
+          'gnail.com': 'gmail.com',
+          'yaho.com': 'yahoo.com',
+          'yahooo.com': 'yahoo.com',
+          'hotmal.com': 'hotmail.com',
+          'hotmial.com': 'hotmail.com',
+          'outlok.com': 'outlook.com'
+        };
+        
+        if (typoSuggestions[domain]) {
+          return { valid: false, message: `Did you mean ${value.split('@')[0]}@${typoSuggestions[domain]}?`, type: 'warning' };
+        }
+        
+        return { valid: true, message: 'Valid email address', type: 'success' };
+      }
+    },
+    
+    password: {
+      validate: (value) => {
+        if (!value) {
+          return { valid: false, message: 'Password is required', type: 'error' };
+        }
+        
+        
+        
+        
+        
+        if (value.length < 6) {
+          return { valid: false, message: 'Password must be at least 6 characters', type: 'error' };
+        }
+        
+       
+        
+        return { valid: true, message: 'Good password', type: 'success' };
+      }
+    },
+    
+    confirmPassword: {
+      validate: (value) => {
+        const password = document.getElementById('password').value;
+        
+        if (!value) {
+          return { valid: false, message: 'Please confirm your password', type: 'error' };
+        }
+        
+        if (value !== password) {
+          return { valid: false, message: 'Passwords do not match', type: 'error' };
+        }
+        
+        return { valid: true, message: 'Passwords match', type: 'success' };
+      }
+    },
+    
+    mobile: {
+      validate: (value) => {
+        value = value.replace(/\D/g, '');
+        
+        if (!value) {
+          return { valid: false, message: 'Mobile number is required', type: 'error' };
+        }
+        
+        if (value.length < 10) {
+          return { valid: false, message: 'Mobile number must be at least 10 digits', type: 'error' };
+        }
+        
+        if (value.length > 15) {
+          return { valid: false, message: 'Mobile number must not exceed 15 digits', type: 'error' };
+        }
+        
+        return { valid: true, message: 'Valid mobile number', type: 'success' };
+      }
+    }
+  };
+
+  // ==================== PASSWORD HELPERS ====================
+  function updatePasswordRequirement(id, isValid) {
+    const el = document.getElementById(id);
+    const icon = el.querySelector('i');
+    
+    if (isValid) {
+      el.classList.remove('invalid');
+      el.classList.add('valid');
+      icon.className = 'bi bi-check-circle-fill';
+    } else {
+      el.classList.remove('valid');
+      el.classList.add('invalid');
+      icon.className = 'bi bi-circle';
+    }
+  }
+
+  function updatePasswordStrength(score) {
+    const bar = document.getElementById('password-strength-bar');
+    bar.className = 'password-strength-bar';
+    
+    if (score === 0) {
+      bar.style.width = '0%';
+    } else if (score === 1) {
+      bar.classList.add('weak');
+    } else if (score === 2) {
+      bar.classList.add('fair');
+    } else if (score === 3 || score === 4) {
+      bar.classList.add('good');
+    } else {
+      bar.classList.add('strong');
+    }
+  }
+
+  // ==================== PHONE NUMBER VALIDATION ====================
+  const mobileInput = document.getElementById('mobile');
+  
+  mobileInput.addEventListener('input', function(e) {
+    e.target.value = e.target.value.replace(/\D/g, '');
+    if (e.target.value.length > 15) {
+      e.target.value = e.target.value.slice(0, 15);
+    }
+  });
+
+  // ==================== REAL-TIME VALIDATION ====================
+  const fields = ['fullName', 'dob', 'email', 'password', 'confirmPassword', 'mobile'];
+  
+  fields.forEach(fieldId => {
+    const input = document.getElementById(fieldId);
+    
+    // Validate on blur (when user leaves the field)
+    input.addEventListener('blur', function() {
+      if (this.value) {
+        const result = validators[fieldId].validate(this.value);
+        showValidation(fieldId, result.message, result.type);
+      }
+    });
+    
+    // Validate on input for certain fields
+    input.addEventListener('input', function() {
+      if (fieldId === 'password' || fieldId === 'confirmPassword') {
+        if (this.value) {
+          const result = validators[fieldId].validate(this.value);
+          showValidation(fieldId, result.message, result.type);
+          
+          // Also revalidate confirm password when password changes
+          if (fieldId === 'password') {
+            const confirmValue = document.getElementById('confirmPassword').value;
+            if (confirmValue) {
+              const confirmResult = validators.confirmPassword.validate(confirmValue);
+              showValidation('confirmPassword', confirmResult.message, confirmResult.type);
+            }
+          }
+        }
+      }
+      
+      // Clear validation when field is emptied
+      if (!this.value) {
+        hideValidation(fieldId);
+        if (fieldId === 'password') {
+          // Reset password requirements
+          ['req-length', 'req-uppercase', 'req-lowercase', 'req-number', 'req-special'].forEach(id => {
+            updatePasswordRequirement(id, false);
+          });
+          updatePasswordStrength(0);
+        }
+      }
+    });
+  });
+
+  // Terms checkbox validation
+  const termsCheck = document.getElementById('terms-check');
+  termsCheck.addEventListener('change', function() {
+    const termsValidation = document.getElementById('terms-validation');
+    if (this.checked) {
+      termsValidation.classList.remove('show');
+    }
+  });
+
+  // ==================== SHOW ALERT ====================
+  function showAlert(message, type = 'danger') {
+    const alertContainer = document.getElementById('alertContainer');
+    alertContainer.innerHTML = `
+      <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+        <i class="bi bi-${type === 'danger' ? 'exclamation-circle' : 'check-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `;
+    
+    setTimeout(() => {
+      const alert = alertContainer.querySelector('.alert');
+      if (alert) {
+        alert.classList.remove('show');
+        setTimeout(() => alert.remove(), 150);
+      }
+    }, 5000);
+  }
+
+  // ==================== MULTI-LANGUAGE SUPPORT ====================
+  const lang = localStorage.getItem("lang") || "en";
+
+  const text = {
+    en: { 
+      title: "Sign Up", 
+      welcome: "Welcome to CareDac", 
+      name: "Full Name", 
+      dob: "Date of Birth", 
+      email: "Email", 
+      mobile: "Mobile Number", 
+      password: "Password", 
+      confirm: "Confirm Password", 
+      gender: "Gender", 
+      male: "Male", 
+      female: "Female", 
+      nonbinary: "Non-Binary", 
+      terms: "By continuing, you agree to our Terms and Conditions", 
+      signup: "Sign Up", 
+      logintext: "Already have an account?" 
+    },
+    ms: { 
+      title: "Daftar", 
+      welcome: "Selamat datang ke CareDac", 
+      name: "Nama Penuh", 
+      dob: "Tarikh Lahir", 
+      email: "E-mel", 
+      mobile: "Nombor Telefon", 
+      password: "Kata Laluan", 
+      confirm: "Sahkan Kata Laluan", 
+      gender: "Jantina", 
+      male: "Lelaki", 
+      female: "Perempuan", 
+      nonbinary: "Bukan Binari", 
+      terms: "Dengan meneruskan, anda bersetuju dengan Terma dan Syarat kami", 
+      signup: "Daftar", 
+      logintext: "Sudah mempunyai akaun?" 
+    },
+    th: { 
+      title: "สมัครสมาชิก", 
+      welcome: "ยินดีต้อนรับสู่ CareDac", 
+      name: "ชื่อเต็ม", 
+      dob: "วันเดือนปีเกิด", 
+      email: "อีเมล", 
+      mobile: "หมายเลขโทรศัพท์", 
+      password: "รหัสผ่าน", 
+      confirm: "ยืนยันรหัสผ่าน", 
+      gender: "เพศ", 
+      male: "ชาย", 
+      female: "หญิง", 
+      nonbinary: "ไม่ระบุเพศ", 
+      terms: "เมื่อดำเนินการต่อ คุณยอมรับข้อกำหนดและเงื่อนไขของเรา", 
+      signup: "สมัครสมาชิก", 
+      logintext: "มีบัญชีอยู่แล้ว?" 
+    },
+    id: { 
+      title: "Daftar", 
+      welcome: "Selamat datang di CareDac", 
+      name: "Nama Lengkap", 
+      dob: "Tanggal Lahir", 
+      email: "Email", 
+      mobile: "Nomor Ponsel", 
+      password: "Kata Sandi", 
+      confirm: "Konfirmasi Kata Sandi", 
+      gender: "Jenis Kelamin", 
+      male: "Pria", 
+      female: "Wanita", 
+      nonbinary: "Non-Biner", 
+      terms: "Dengan melanjutkan, Anda setuju dengan Syarat dan Ketentuan kami", 
+      signup: "Daftar", 
+      logintext: "Sudah punya akun?" 
+    }
+  };
+
+  // ==================== APPLY LANGUAGE (SAFE VERSION) ====================
+  const t = text[lang];
+  if (t) {
+    function safeSetText(id, text) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = text;
+    }
+
+    safeSetText("signup-title", t.title);
+    safeSetText("welcome-text", t.welcome);
+    safeSetText("label-name", t.name);
+    safeSetText("label-dob", t.dob);
+    safeSetText("label-email", t.email);
+    safeSetText("label-mobile", t.mobile);
+    safeSetText("label-password", t.password);
+    safeSetText("label-confirm", t.confirm);
+    safeSetText("label-gender", t.gender);
+    safeSetText("label-male", t.male);
+    safeSetText("label-female", t.female);
+    safeSetText("label-nonbinary", t.nonbinary);
+    safeSetText("btn-signup", t.signup);
+    safeSetText("label-login-text", t.logintext);
+    
+    const termsLabel = document.getElementById("label-terms");
+    if (termsLabel) {
+      termsLabel.innerHTML = t.terms.replace(
+        'Terms and Conditions',
+        '<a href="#" class="text-primary">Terms and Conditions</a>'
+      );
+    }
+  }
+
+  // ==================== FORM SUBMISSION WITH VALIDATION ====================
+  document.getElementById('signupForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    console.log('Form submitted!');
+    
+    // Clear previous alerts
+    document.getElementById('alertContainer').innerHTML = '';
+    
+    // Get form data
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    console.log('Form data:', data);
+    
+    // Validate all fields
+    let isValid = true;
+    let firstInvalidField = null;
+    
+    fields.forEach(fieldId => {
+      const result = validators[fieldId].validate(data[fieldId] || '');
+      if (!result.valid || result.type === 'error') {
+        isValid = false;
+        showValidation(fieldId, result.message, 'error');
+        if (!firstInvalidField) {
+          firstInvalidField = fieldId;
+        }
+      } else {
+        showValidation(fieldId, result.message, result.type);
+      }
+    });
+    
+    // Validate terms checkbox
+    if (!document.getElementById('terms-check').checked) {
+      isValid = false;
+      document.getElementById('terms-validation').classList.add('show');
+      if (!firstInvalidField) {
+        firstInvalidField = 'terms-check';
+      }
+    }
+    
+    // If validation fails, focus on first invalid field
+    if (!isValid) {
+      if (firstInvalidField) {
+        document.getElementById(firstInvalidField).focus();
+      }
+      showAlert('Please fix the errors above before submitting.', 'danger');
+      return;
+    }
+    
+    // Show loading state
+    const submitBtn = document.getElementById('btn-signup');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account...';
+    submitBtn.disabled = true;
+    
+    // Store for OTP page
+    localStorage.setItem('authFlow', 'signup');
+    localStorage.setItem('userEmail', data.email);
+    localStorage.setItem('userName', data.fullName);
+    
+    try {
+      const response = await fetch('/api/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      
+      const result = await response.json();
+      console.log('API Response:', result);
+      
+      if (result.success) {
+        showAlert(result.message || 'OTP sent! Redirecting...', 'success');
+        
+        // Debug OTP (remove in production)
+        if (result.debug_otp) {
+          console.log('🔐 DEBUG OTP:', result.debug_otp);
+        }
+        
+        setTimeout(() => {
+          window.location.href = result.redirect_url || '/otp?from=signup';
+        }, 1500);
+      } else {
+        // Handle field-specific errors from server
+        if (result.errors) {
+          Object.keys(result.errors).forEach(field => {
+            if (validators[field]) {
+              showValidation(field, result.errors[field], 'error');
+            }
+          });
+          const firstError = Object.keys(result.errors)[0];
+          if (firstError) {
+            document.getElementById(firstError)?.focus();
+          }
+        }
+        
+        showAlert(result.message || 'Signup failed', 'danger');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+      
+    } catch (error) {
+      console.error('Signup Error:', error);
+      showAlert('Network error. Please try again.', 'danger');
+      submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+    }
+  });
+
+  console.log('Signup page script loaded successfully!');
+</script>
+{% endblock %}

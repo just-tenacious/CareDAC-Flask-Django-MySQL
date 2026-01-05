@@ -1,0 +1,268 @@
+{% extends "layout.html" %}
+{% block page_class %}profile-page{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* --------------------------------------------------
+   CSS RESET + MOBILE FIRST
+-------------------------------------------------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f8f9fb;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1d2630}
+
+/* outer wrapper – full-width on mobile */
+.profile-wrapper{padding:0 16px 24px; padding-bottom:75px;}
+
+/* desktop shell – center & cap width */
+@media (min-width:900px){
+  .profile-wrapper{margin:0 auto;padding:40px 0 60px; width: 95%;}
+}
+
+/* --------------------------------------------------
+   PAGE TITLE
+-------------------------------------------------- */
+.page-title{font-size:26px;font-weight:600;margin:24px 0 20px}
+@media (min-width:900px){.page-title{font-size:28px;margin:0 0 32px}}
+
+/* --------------------------------------------------
+   PROFILE CARD
+-------------------------------------------------- */
+.profile-card{
+  background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06);
+  display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:22px
+}
+.profile-card img{
+  width:72px;
+  height:72px;
+  border-radius:16px;
+  object-fit:cover;
+  background-color: #f0f0f0;
+}
+
+/* Fallback for broken images */
+.profile-card img.error{
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-info h4{font-size:18px;font-weight:600}
+.profile-info p{font-size:14px;color:#5a6b7a;display:flex;align-items:center;gap:6px;margin-top:4px}
+.profile-info .phone{margin-top:2px}
+.edit-btn{margin-left:auto;font-size:22px;color:#ff7b47; }
+
+/* Verified badge */
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #5a6b7a;
+}
+
+.hexagon {
+  width: 28px;
+  height: 28px;
+  background: #16a34a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  /* 🔥 Smooth hexagon */
+  clip-path: polygon(
+    25% 6%,
+    75% 6%,
+    100% 50%,
+    75% 94%,
+    25% 94%,
+    0% 50%
+  );
+}
+
+.hexagon i {
+  color: #fff;
+  font-size: 16px;
+}
+
+
+/* desktop sizes */
+@media (min-width:900px){
+  .profile-card{padding:28px;gap:22px;border-radius:22px}
+  .profile-card img{width:95px;height:95px;border-radius:20px}
+  .profile-info h4{font-size:20px}
+  .profile-info p{font-size:15px}
+  .edit-btn{font-size:26px}
+}
+
+/* --------------------------------------------------
+   MENU LIST
+-------------------------------------------------- */
+.menu-box{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06);overflow:hidden}
+.menu-item{display:flex;align-items:center;padding:18px 16px;border-bottom:1px solid #eef0f3;text-decoration:none;color:inherit;transition:background .12s}
+.menu-item:last-child{border-bottom:none}
+.menu-item:active{background:#f2f4f7}
+.menu-item:hover{background:#f8f9fb}
+.menu-item i{font-size:20px;width:34px;color:#1d2630}
+.menu-title{font-size:15px;font-weight:500;margin-right:auto}
+.menu-arrow{font-size:18px;color:#b7b7b7}
+
+/* Logout & Delete styling */
+.menu-item.logout-item{color:#dc3545}
+.menu-item.logout-item i{color:#dc3545}
+.menu-item.delete-item{color:#dc3545}
+.menu-item.delete-item i{color:#dc3545}
+
+/* desktop sizes */
+@media (min-width:900px){
+  .menu-box{border-radius:22px}
+  .menu-item{padding:20px 24px}
+  .menu-title{font-size:17px}
+  .menu-arrow{font-size:20px}
+}
+
+/* --------------------------------------------------
+   AVATAR PLACEHOLDER (when no image)
+-------------------------------------------------- */
+.avatar-placeholder{
+  width:72px;
+  height:72px;
+  border-radius:16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+@media (min-width:900px){
+  .avatar-placeholder{
+    width:95px;
+    height:95px;
+    border-radius:20px;
+    font-size:36px;
+  }
+}
+</style>
+
+<div class="profile-wrapper">
+  <h1 class="page-title">My Profile</h1>
+
+  <!-- PROFILE CARD -->
+  <div class="profile-card">
+    <!-- ✅ FIXED: Use dynamic profile picture from session -->
+    {% if user.profile_pic_url %}
+      <img id="profileImg" 
+           src="{{ user.profile_pic_url }}" 
+           alt="{{ user.full_name }}"
+           onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ user.full_name | urlencode }}&background=667eea&color=fff&size=150';">
+    {% else %}
+      <!-- Fallback: Generate avatar from initials -->
+      <div class="avatar-placeholder">
+        {{ user.full_name[:1] | upper if user.full_name else 'U' }}
+      </div>
+    {% endif %}
+    
+    <div class="profile-info">
+      <h4>
+        {{ user.full_name or 'User' }}
+      </h4>
+      <p><i class="bi bi-envelope"></i>{{ user.email or 'No email' }}</p>
+      {% if user.phone_no %}
+      <!-- <p class="phone"><i class="bi bi-telephone"></i>{{ user.phone_no }}</p> -->
+      {% endif %}
+      {% if user.acc_status == 1 %}
+        <span class="verified-badge">
+          <span class="hexagon">
+            <i class="bi bi-check-lg"></i>
+          </span>
+          Background check done
+        </span>
+      {% endif %}
+
+    </div>
+    <a href="{{ url_for('edit_profile') }}" class="edit-btn"><i class="bi bi-pencil-square"></i></a>
+  </div>
+
+  <!-- MENU LIST -->
+  <nav class="menu-box">
+    <a class="menu-item" href="{{ url_for('company_guidelines') }}">
+      <i class="bi bi-clipboard-pulse"></i>
+      <span class="menu-title">Company Guidelines</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a class="menu-item" href="{{ url_for('bank_account_details') }}">
+      <i class="bi bi-wallet2"></i>
+      <span class="menu-title">My Bank Account Details</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a class="menu-item" href="{{ url_for('company_policy') }}">
+      <i class="bi bi-file-medical"></i>
+      <span class="menu-title">Company Policies</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a class="menu-item" href="#">
+      <i class="bi bi-people"></i>
+      <span class="menu-title">Contact Us</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a class="menu-item" href="{{ url_for('my_availability')}}">
+      <i class="bi bi-shield-check"></i>
+      <span class="menu-title">Availability</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a class="menu-item" href="{{ url_for('ServiceIOffer') }}">
+      <i class="bi bi-person-add"></i>
+      <span class="menu-title">Service I Offer</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a class="menu-item" href="{{ url_for('change_language') }}">
+      <i class="bi bi-translate"></i>
+      <span class="menu-title">Change Language</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a class="menu-item logout-item" href="{{ url_for('logout') }}">
+      <i class="bi bi-box-arrow-right"></i>
+      <span class="menu-title">Logout</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a class="menu-item delete-item" href="#" onclick="confirmDeleteAccount()">
+      <i class="bi bi-trash3"></i>
+      <span class="menu-title">Delete Account</span>
+      <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+  </nav>
+</div>
+
+<script>
+// Handle delete account confirmation
+function confirmDeleteAccount() {
+  if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+    // Call delete API
+    fetch('/api/delete-account', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert('Account deleted successfully');
+        window.location.href = '/login';
+      } else {
+        alert(data.message || 'Failed to delete account');
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('An error occurred');
+    });
+  }
+}
+</script>
+
+{% endblock %}

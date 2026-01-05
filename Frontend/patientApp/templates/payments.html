@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+
+{% block page_class %}patient-payments{% endblock %}
+
+{% block content %}
+
+<style>
+  .payments-wrapper {
+    margin: auto;
+    padding: 20px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .header-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .icon-btn img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .payment-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    padding: 15px;
+    border-radius: 14px;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .payment-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .avatar {
+    width: 55px;
+    height: 55px;
+    border-radius: 14px;
+    object-fit: cover;
+  }
+
+  .payment-info .name {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .payment-info .date {
+    font-size: 13px;
+    color: #777;
+    margin-top: 3px;
+  }
+
+  .amount-box {
+    background: #f3f6fb;
+    padding: 12px 18px;
+    font-size: 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #333;
+  }
+</style>
+
+
+<div class="payments-wrapper">
+
+  <!-- HEADER -->
+  <div class="header-row">
+    <div class="header-title">My Payments</div>
+
+     <a href="{{ url_for('booking_filter') }}" class="filter-btn">
+        <i class="far fa-clock"></i>
+    </a>
+  </div>
+
+  <!-- PAYMENT LIST -->
+  {% for p in payments %}
+  <a href="{{ url_for('payment_detail', payment_id=p.id) }}" class="payment-card">
+
+      <div class="payment-left">
+               <img src="https://randomuser.me/api/portraits/women/{{p.id}}.jpg" alt="{{p.name}}" class="rounded-3" style="width: 50px; height: 50px; object-fit: cover; border: 2px solid #fc9255; border-radius: 10px; margin-right: 10px;" />
+        <div class="payment-info">
+              <div class="name">{{ p.name }}</div>
+              <div class="date">{{ p.date }}</div>
+          </div>
+      </div>
+
+      <div class="amount-box">{{ p.amount }}</div>
+
+  </a>
+  {% endfor %}
+
+</div>
+
+{% endblock %}

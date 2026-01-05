@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block page_class %}guidelines-page{% endblock %}
+
+{% block content %}
+<style>
+
+/* MAIN PAGE CONTAINER */
+.guidelines-container {
+    margin: 2% 5%;
+    font-family: "Inter", sans-serif;
+}
+
+/* TOP BAR */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 15px;
+}
+
+.top-bar i {
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.top-bar h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* EMPTY CONTENT AREA (to match your screenshot) */
+.guidelines-content {
+    margin-top: 20px;
+    min-height: 75vh;
+    background: #ffffff;
+}
+
+</style>
+
+<div class="guidelines-container">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <a href="{{ url_for('profile') }}">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <h3>Guidelines</h3>
+    </div>
+
+    <!-- EMPTY CONTENT AREA LIKE THE SCREENSHOT -->
+    <div class="guidelines-content">
+        <!-- Your screenshot shows this area completely blank -->
+    </div>
+
+</div>
+
+{% endblock %}

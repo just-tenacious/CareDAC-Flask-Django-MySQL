@@ -1,0 +1,267 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav=false %}
+
+{% block content %}
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f7fa;
+}
+
+.page-wrapper {
+    padding: 20px;
+    padding-bottom: 90px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* Header with centered title */
+.header {
+    display: flex;
+    align-items: center;
+    padding: 16px 0;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.header i {
+    font-size: 20px;
+    color: #0047c3;
+    position: absolute;
+    left: 0;
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1a1a1a;
+    padding: 0 30px;
+    text-align: center;
+}
+
+/* Overall Rating Section - Large centered rating */
+.overall-rating {
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    text-align: center;
+}
+
+.rating-number {
+    font-size: 56px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1;
+}
+
+.rating-details {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.rating-details .stars {
+    font-size: 28px;
+    color: #ffa500;
+}
+
+.rating-details .rating-value {
+    font-size: 32px;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+/* Reviews List - Vertical stack of cards */
+.reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Review Card - White card with shadow */
+.review-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.review-card .rating {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffa500;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.review-card .reviewer-name {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 16px;
+}
+
+.review-card .review-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #333;
+    margin-bottom: 16px;
+}
+
+.review-card .show-more {
+    font-size: 14px;
+    color: #0047c3;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0 8px;
+    background: #fff;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    border-top: 1px solid #e0e0e0;
+    z-index: 1000;
+}
+
+.bottom-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #666;
+    font-size: 12px;
+    font-weight: 500;
+    flex: 1;
+}
+
+.bottom-nav a.active {
+    color: #0047c3;
+}
+
+.bottom-nav a i {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+strong{
+    color: #1a1a1a;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .page-wrapper {
+        padding: 16px;
+    }
+    
+    .header {
+        padding: 12px 0;
+    }
+    
+    .header h1 {
+        font-size: 20px;
+    }
+    
+    .rating-number {
+        font-size: 40px;
+    }
+    
+    .rating-details .stars {
+        font-size: 24px;
+    }
+    
+    .rating-details .rating-value {
+        font-size: 28px;
+    }
+    
+    .review-card {
+        padding: 20px 16px;
+    }
+}
+
+@media (min-width: 768px) {
+    .page-wrapper {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .bottom-nav {
+        max-width: 600px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+</style>
+
+<div class="page-wrapper">
+    <!-- Header with back button -->
+    <div class="header">
+        <i class="fas fa-arrow-left"></i>
+        <h1>My reviews</h1>
+    </div>
+    
+    <!-- Overall Rating Section
+    <div class="overall-rating">
+        <div class="rating-number">17</div>
+        <div class="rating-details">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.5</span>
+        </div>
+    </div> -->
+    
+    <!-- Reviews List -->
+    <div class="reviews-list">
+        <div class="review-card">
+            <span class="rating">★★★★★ <strong > 4.5</strong></span>
+            <div class="reviewer-name">Reviewed by <strong>Kim A.</strong></div>
+            <div class="review-text">
+                Donec dictum tristigue porta.Etiam convallis lorem lobortis nulla molestie,nec tincidunt ex ullamcorper. Quisgue ultrices lobortiselit sed euismod.Duis in ultrices dolor, ac rhoncus...
+            </div>
+            <div class="show-more">Show more</div>
+        </div>
+        
+        <div class="review-card">
+            <span class="rating">★★★★★ 4.5</span>
+            <div class="reviewer-name">Reviewed by Kim A.</div>
+            <div class="review-text">
+                Donec dictum tristigue porta.Etiam convallis lorem lobortis nulla molestie,nec tincidunt ex ullamcorper. Quisgue ultrices lobortiselit sed euismod.Duis in ultrices dolor, ac rhoncus...
+            </div>
+            <div class="show-more">Show more</div>
+        </div>
+        
+        <div class="review-card">
+            <span class="rating">★★★★★ 4.5</span>
+            <div class="reviewer-name">Reviewed by Kim A.</div>
+            <div class="review-text">
+                Donec dictum tristigue porta.Etiam convallis lorem lobortis nulla molestie,nec tincidunt ex ullamcorper. Quisgue ultrices lobortiselit sed euismod.Duis in ultrices dolor, ac rhoncus...
+            </div>
+            <div class="show-more">Show more</div>
+        </div>
+        
+        <div class="review-card">
+            <span class="rating">★★★★★ 4.5</span>
+            <div class="reviewer-name">Reviewed by Kim A.</div>
+            <div class="review-text">
+                Donec dictum tristigue porta.Etiam convallis lorem lobortis nulla molestie,nec tincidunt ex ullamcorper. Quisgue ultrices lobortiselit sed euismod.Duis in ultrices dolor, ac rhoncus...
+            </div>
+            <div class="show-more">Show more</div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

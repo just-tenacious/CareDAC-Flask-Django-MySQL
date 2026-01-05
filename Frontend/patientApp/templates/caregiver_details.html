@@ -1,0 +1,825 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav = false %}
+{% block title %}Caregiver Details{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =======================
+   GLOBAL
+======================= */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #f6f7fb;
+    font-family: "Inter", sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.page {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding-bottom: 100px;
+}
+
+/* =======================
+   HEADER
+======================= */
+.header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header i {
+    font-size: 20px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.header i:hover {
+    background: #f0f0f0;
+}
+
+/* =======================
+   CARD
+======================= */
+.card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+}
+
+.card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #1a1a2e;
+}
+
+/* =======================
+   PROFILE CARD
+======================= */
+.profile-card {
+    text-align: center;
+    padding: 24px 16px;
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    object-fit: cover;
+    border: 3px solid #ff7a32;
+    margin-bottom: 10px;
+}
+
+.job-type {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #ff7a32, #f97316);
+    padding: 4px 12px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 10px;
+    color: #1a1a2e;
+}
+
+.stars {
+    margin-top: 8px;
+    font-size: 16px;
+    color: #ffb703;
+}
+
+.stars span {
+    color: #666;
+    font-size: 14px;
+    margin-left: 4px;
+}
+
+.bg-check {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #16a34a;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e8f5e9;
+    padding: 6px 14px;
+    border-radius: 20px;
+}
+
+/* =======================
+   RATE / EXPERIENCE ROW
+======================= */
+.rate-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.rate-box {
+    text-align: center;
+    background: #f8f9fa;
+    padding: 14px 20px;
+    border-radius: 12px;
+    min-width: 100px;
+    flex: 1;
+    max-width: 140px;
+}
+
+.rate-box h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin: 0;
+}
+
+.rate-box p {
+    font-size: 12px;
+    color: #777;
+    margin: 4px 0 0 0;
+}
+
+/* =======================
+   ABOUT SECTION
+======================= */
+.about-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 500;
+    margin: 10px 0;
+}
+
+.about-meta span {
+    background: #f0f4ff;
+    color: #0d6efd;
+    padding: 6px 12px;
+    border-radius: 16px;
+}
+
+.about-text {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+/* =======================
+   LOCATION SECTION
+======================= */
+.location-text {
+    font-size: 14px;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.location-text i {
+    color: #e53935;
+}
+
+/* =======================
+   CONNECT SECTION
+======================= */
+.connect-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    margin-top: 10px;
+    color: #555;
+}
+
+.connect-row i {
+    color: #0d6efd;
+    font-size: 16px;
+    width: 20px;
+}
+
+.message-link {
+    margin-top: 14px;
+    font-size: 14px;
+    color: #555;
+}
+
+.message-link a {
+    color: #ff7a32;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.message-link a:hover {
+    text-decoration: underline;
+}
+
+/* =======================
+   SERVICES SECTION
+======================= */
+.services-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.service-tag {
+    background: linear-gradient(135deg, #ff7a32, #f97316);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.service-tag i {
+    font-size: 11px;
+}
+
+.no-services {
+    color: #999;
+    font-style: italic;
+    font-size: 14px;
+}
+
+/* =======================
+   LANGUAGES SECTION
+======================= */
+.languages-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.language-tag {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* =======================
+   QUALIFICATIONS
+======================= */
+.qualifications-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.qualification-tag {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* =======================
+   REVIEWS
+======================= */
+.review-box {
+    border: 1px solid #eef0f4;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px;
+    background: #fafbfc;
+}
+
+.review-box .stars {
+    font-size: 14px;
+    margin: 0;
+}
+
+.review-box p {
+    font-size: 14px;
+    color: #555;
+    margin: 6px 0;
+    line-height: 1.5;
+}
+
+.review-box a {
+    color: #0d6efd;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+/* =======================
+   LISTS
+======================= */
+.check-list,
+.dot-list {
+    padding-left: 0;
+    margin: 12px 0 0 0;
+    list-style: none;
+}
+
+.check-list li {
+    font-size: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #444;
+}
+
+.check-list li i {
+    color: #16a34a;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.dot-list li {
+    font-size: 14px;
+    margin-bottom: 10px;
+    padding-left: 16px;
+    position: relative;
+    color: #444;
+}
+
+.dot-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #ff7a32;
+    font-weight: 700;
+}
+
+/* =======================
+   CERTIFICATIONS BADGES
+======================= */
+.certifications-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.cert-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.cert-badge.verified {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.cert-badge.pending {
+    background: #fff3e0;
+    color: #e65100;
+}
+
+/* =======================
+   BOOK BUTTON
+======================= */
+.book-btn-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px;
+    background: linear-gradient(to top, #fff 80%, transparent);
+    z-index: 100;
+}
+
+.book-btn {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #0d4cb3, #1e5bc6);
+    color: #fff;
+    border: none;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(13, 76, 179, 0.3);
+    transition: all 0.3s ease;
+}
+
+.book-btn:hover {
+    background: linear-gradient(135deg, #0a3d91, #1751b3);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 76, 179, 0.4);
+}
+
+.book-btn i {
+    margin-right: 8px;
+}
+
+/* =======================
+   RESPONSIVE
+======================= */
+@media (max-width: 480px) {
+    .card {
+        margin: 10px 12px;
+        padding: 14px;
+    }
+    
+    .avatar {
+        width: 90px;
+        height: 90px;
+    }
+    
+    .name {
+        font-size: 20px;
+    }
+    
+    .rate-box {
+        min-width: 80px;
+        padding: 12px 16px;
+    }
+    
+    .rate-box h3 {
+        font-size: 14px;
+    }
+    
+    .service-tag {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 769px) {
+    .page {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+}
+
+@media (min-width: 1025px) {
+    .page {
+        max-width: 800px;
+        margin: 0 auto;
+        padding-top: 20px;
+    }
+    
+    .header {
+        border-radius: 16px;
+        position: relative;
+    }
+    
+    .card {
+        padding: 24px;
+        border-radius: 20px;
+    }
+    
+    .avatar {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .name {
+        font-size: 26px;
+    }
+    
+    .book-btn {
+        max-width: 450px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+
+    <!-- HEADER -->
+    <div class="header">
+        <i class="bi bi-arrow-left" onclick="history.back()"></i>
+        Caregiver Details
+    </div>
+
+    <!-- PROFILE CARD -->
+    <div class="card profile-card">
+        {% set fallback_url = 'https://ui-avatars.com/api/?name=' ~ (caregiver.full_name | default('Caregiver') | replace(' ', '+')) ~ '&background=ff7a32&color=fff&size=150' %}
+        
+        <img src="{{ caregiver.profile_pic_url or fallback_url }}" 
+             class="avatar"
+             alt="{{ caregiver.full_name | default('Caregiver') }}"
+             onerror="this.onerror=null; this.src='{{ fallback_url }}';">
+        <br>
+        <div class="job-type">{{ caregiver.availability | default('FULL-TIME') | upper }}</div>
+        
+        <div class="name">{{ caregiver.full_name | default('Caregiver') }}</div>
+        
+        <div class="stars">
+            {% set rating = (caregiver.rating | default(4.5)) | float %}
+            {% for i in range(5) %}
+                {% if i < rating | int %}★{% elif i < rating %}★{% else %}☆{% endif %}
+            {% endfor %}
+            <span>({{ caregiver.reviews_count | default(0) }} reviews)</span>
+        </div>
+        
+        {% if caregiver.is_background_checked %}
+        <div class="bg-check">
+            <i class="bi bi-shield-check"></i> Background check done
+        </div>
+        {% endif %}
+        
+        <div class="rate-row">
+            <div class="rate-box">
+                <h3>${{ caregiver.hourly_rate_min | default(25) }}–${{ caregiver.hourly_rate_max | default(40) }}</h3>
+                <p>Hourly rate</p>
+            </div>
+            <div class="rate-box">
+                <h3>{{ caregiver.experience_years | default(1) }}+</h3>
+                <p>Years exp.</p>
+            </div>
+            <div class="rate-box">
+                <h3>{{ caregiver.hours_cnt | default(0) }}+</h3>
+                <p>Hours worked</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="card">
+        <h3>About {{ (caregiver.full_name | default('Caregiver')).split(' ')[0] }}</h3>
+        
+        <div class="about-meta">
+            {% if caregiver.age %}
+            <span><i class="bi bi-calendar3"></i> {{ caregiver.age }} yrs</span>
+            {% endif %}
+            
+            {% if caregiver.gender and caregiver.gender != 'Not specified' %}
+            <span><i class="bi bi-person"></i> {{ caregiver.gender }}</span>
+            {% endif %}
+        </div>
+        
+        <!-- Languages -->
+        {% if caregiver.languages and caregiver.languages | length > 0 %}
+        <div class="languages-container">
+            {% for lang in caregiver.languages %}
+            <span class="language-tag"><i class="bi bi-translate"></i> {{ lang }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Experience Description -->
+        {% if caregiver.experience and caregiver.experience != 'Not specified' %}
+        <p class="about-text">
+            <strong>Experience:</strong> {{ caregiver.experience }}
+        </p>
+        {% endif %}
+        
+        <p class="about-text">
+            {{ caregiver.bio | default('Experienced and caring professional dedicated to providing quality care. I am passionate about helping others and ensuring the well-being of those in my care.') }}
+        </p>
+    </div>
+
+    <!-- SERVICES OFFERED -->
+    <div class="card">
+        <h3><i class="bi bi-briefcase" style="color: #ff7a32; margin-right: 8px;"></i>Services I Offer</h3>
+        
+        {% if caregiver.services and caregiver.services | length > 0 %}
+        <div class="services-container">
+            {% for service in caregiver.services %}
+            <span class="service-tag">
+                <i class="bi bi-check-circle-fill"></i>
+                {{ service }}
+            </span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="no-services">No services listed yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- QUALIFICATIONS -->
+    {% if caregiver.qualifications and caregiver.qualifications | length > 0 %}
+    <div class="card">
+        <h3><i class="bi bi-award" style="color: #2e7d32; margin-right: 8px;"></i>Qualifications</h3>
+        
+        <div class="qualifications-container">
+            {% for qual in caregiver.qualifications %}
+            <span class="qualification-tag">
+                <i class="bi bi-patch-check-fill"></i>
+                {{ qual }}
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- CERTIFICATIONS & CHECKS -->
+    <div class="card">
+        <h3><i class="bi bi-shield-check" style="color: #1976d2; margin-right: 8px;"></i>Certifications & Checks</h3>
+        
+        <div class="certifications-container">
+            {% if caregiver.is_background_checked %}
+            <span class="cert-badge verified">
+                <i class="bi bi-check-circle-fill"></i> Background Check
+            </span>
+            {% endif %}
+            
+            {% if caregiver.has_first_aid %}
+            <span class="cert-badge verified">
+                <i class="bi bi-check-circle-fill"></i> First Aid Certified
+            </span>
+            {% endif %}
+            
+            {% if caregiver.has_ndis %}
+            <span class="cert-badge verified">
+                <i class="bi bi-check-circle-fill"></i> NDIS Registered
+            </span>
+            {% endif %}
+            
+            {% if caregiver.has_wwcc %}
+            <span class="cert-badge verified">
+                <i class="bi bi-check-circle-fill"></i> WWCC Verified
+            </span>
+            {% endif %}
+            
+            {% if caregiver.police_chk_status %}
+            <span class="cert-badge {{ 'verified' if caregiver.police_chk_status.lower() in ['completed', 'done', 'verified', 'passed'] else 'pending' }}">
+                <i class="bi bi-{% if caregiver.police_chk_status.lower() in ['completed', 'done', 'verified', 'passed'] %}check-circle-fill{% else %}clock{% endif %}"></i>
+                Police Check: {{ caregiver.police_chk_status }}
+            </span>
+            {% endif %}
+            
+            {% if caregiver.is_disability_support_worker %}
+            <span class="cert-badge verified">
+                <i class="bi bi-check-circle-fill"></i> Disability Support Experience
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- LOCATION -->
+    <div class="card">
+        <h3><i class="bi bi-geo-alt" style="color: #e53935; margin-right: 8px;"></i>Location</h3>
+        
+        <p class="location-text">
+            <i class="bi bi-geo-alt-fill"></i>
+            {{ caregiver.city | default('Mumbai') }}, {{ caregiver.state | default('Maharashtra') }}, {{ caregiver.country | default('India') }}
+        </p>
+        
+        {% if caregiver.preferred_work_area and caregiver.preferred_work_area != 'Not specified' %}
+        <p class="location-text" style="margin-top: 8px;">
+            <i class="bi bi-map"></i>
+            <strong>Preferred Area:</strong> {{ caregiver.preferred_work_area }}
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- CONNECT -->
+    <div class="card">
+        <h3><i class="bi bi-chat-dots" style="color: #0d6efd; margin-right: 8px;"></i>Connect with {{ (caregiver.full_name | default('Caregiver')).split(' ')[0] }}</h3>
+        
+        <div class="connect-row">
+            <i class="bi bi-calendar-event"></i>
+            <span><strong>Availability:</strong> {{ caregiver.availability_dates | default('Flexible Schedule') }}</span>
+        </div>
+        
+        <div class="connect-row">
+            <i class="bi bi-clock"></i>
+            <span><strong>Time:</strong> {{ caregiver.availability_time | default('9:00 AM to 5:00 PM') }}</span>
+        </div>
+        
+        {% if caregiver.phone_no %}
+        <div class="connect-row">
+            <i class="bi bi-telephone"></i>
+            <span><strong>Phone:</strong> {{ caregiver.phone_no }}</span>
+        </div>
+        {% endif %}
+        
+        <p class="message-link">
+            Send {{ (caregiver.full_name | default('them')).split(' ')[0] }} a message 
+            <a href="{{ url_for('chat') }}">here...</a>
+        </p>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="card">
+        <h3><i class="bi bi-star" style="color: #ffb703; margin-right: 8px;"></i>Reviews ({{ caregiver.reviews_count | default(0) }})</h3>
+        
+        {% if caregiver.reviews and caregiver.reviews | length > 0 %}
+            {% for review in caregiver.reviews %}
+            <div class="review-box">
+                <div class="stars">
+                    {% set r = (review.rating | default(4.5)) | float %}
+                    {% for i in range(5) %}{% if i < r | int %}★{% else %}☆{% endif %}{% endfor %}
+                    {{ r }}
+                </div>
+                <p><strong>Reviewed by {{ review.reviewer_name | default('Anonymous') }}</strong></p>
+                <p>{{ review.text | default('Great experience!') }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center; color: #999; font-size: 14px; padding: 20px;">
+                No reviews yet. Be the first to review!
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- HIGHLIGHTS (Dynamic) -->
+    {% if caregiver.highlights and caregiver.highlights | length > 0 %}
+    <div class="card">
+        <h3><i class="bi bi-lightning" style="color: #9c27b0; margin-right: 8px;"></i>Highlights</h3>
+        
+        <ul class="check-list">
+            {% for highlight in caregiver.highlights %}
+            <li><i class="bi bi-check-circle-fill"></i> {{ highlight }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- CAN ALSO HELP WITH (Dynamic) -->
+    {% if caregiver.additional_services and caregiver.additional_services | length > 0 %}
+    <div class="card">
+        <h3><i class="bi bi-hand-thumbs-up" style="color: #00bcd4; margin-right: 8px;"></i>Can also help with</h3>
+        
+        <ul class="dot-list">
+            {% for service in caregiver.additional_services %}
+            <li>{{ service }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- BOOK NOW BUTTON -->
+<div class="book-btn-container">
+    <button class="book-btn" onclick="bookCaregiver('{{ caregiver.caregiver_id or caregiver.id }}')">
+        <i class="bi bi-calendar-plus"></i> Book Now
+    </button>
+</div>
+
+<!-- Script -->
+<script>
+function bookCaregiver(caregiverId) {
+    localStorage.setItem('booking_caregiver_id', caregiverId);
+    localStorage.setItem('booking_caregiver_name', '{{ caregiver.full_name | default("Caregiver") }}');
+    localStorage.setItem('booking_caregiver_rate', '{{ caregiver.hourly_rate_min | default(25) }}-{{ caregiver.hourly_rate_max | default(40) }}');
+    
+    window.location.href = '/book-caregiver/' + caregiverId;
+}
+
+// Debug
+console.log('📋 Caregiver Data:', {
+    id: '{{ caregiver.caregiver_id or caregiver.id }}',
+    name: '{{ caregiver.full_name | default("Caregiver") }}',
+    services: '{{ caregiver.services | default([]) | tojson | safe }}',
+    languages: '{{ caregiver.languages | default([]) | tojson | safe }}',
+    qualifications: '{{ caregiver.qualifications | default([]) | tojson | safe }}',
+    hours_cnt: '{{ caregiver.hours_cnt | default(0) }}',
+    highlights: '{{ caregiver.highlights | default([]) | tojson | safe }}',
+    additional_services: '{{ caregiver.additional_services | default([]) | tojson | safe }}'
+});
+</script>
+{% endblock %}

@@ -1,0 +1,660 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav=false %}
+
+{% block content %}
+
+<style>
+body {
+    font-family: "Inter", sans-serif;
+    background: #fff;
+}
+
+/* PAGE CONTAINER */
+.page-container {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 30px 20px 150px;
+    min-height: 100vh;
+}
+
+@media (min-width: 900px) {
+    .page-container {
+        max-width: 520px;
+        padding-top: 50px;
+    }
+}
+
+/* TITLES */
+.title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: #6b7280;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.separator {
+    width: 100%;
+    height: 1px;
+    background: #e5e7eb;
+    margin-bottom: 28px;
+}
+
+/* LABEL TEXT */
+.label {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #374151;
+}
+
+/* UPLOAD INPUT BOX */
+.upload-box {
+    width: 100%;
+    border: 1.5px solid #cfd5e0;
+    border-radius: 14px;
+    padding: 15px 18px;
+    margin-bottom: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    background: #fff;
+    transition: all 0.3s ease;
+}
+
+.upload-box.uploading {
+    border-color: #0047c3;
+    background: #f0f7ff;
+}
+
+.upload-box.success {
+    border-color: #22c55e;
+    background: #f0fdf4;
+}
+
+.upload-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.file-name {
+    font-size: 14px;
+    color: #374151;
+}
+
+.file-name.placeholder {
+    color: #9ca3af;
+}
+
+.upload-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.upload-btn {
+    background: none;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0047c3;
+    cursor: pointer;
+}
+
+.view-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: #0047c3;
+    cursor: pointer;
+    display: none;
+}
+
+.view-btn.show {
+    display: inline-block;
+}
+
+.upload-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #e5e7eb;
+    border-top-color: #0047c3;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+}
+
+.upload-spinner.show {
+    display: block;
+}
+
+.upload-check {
+    color: #22c55e;
+    font-size: 18px;
+    display: none;
+}
+
+.upload-check.show {
+    display: block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* RADIO BUTTONS */
+.radio-container {
+    margin-bottom: 20px;
+}
+
+.radio-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.radio-item input[type="radio"] {
+    margin-right: 10px;
+    width: 18px;
+    height: 18px;
+    accent-color: #0047c3;
+}
+
+.radio-item label {
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+}
+
+/* TEXT AREA */
+.text-area {
+    border: 1px solid #cfd5e0;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 26px;
+    font-size: 15px;
+    width: 100%;
+    height: 120px;
+    background: #fff;
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.text-area:focus {
+    border-color: #0047c3;
+}
+
+/* BOTTOM BUTTONS */
+.bottom-btn-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    gap: 12px;
+}
+
+.back-btn, .next-btn {
+    flex: 1;
+    background: #0047c3;
+    color: white;
+    padding: 16px 0;
+    border-radius: 32px;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.back-btn {
+    background: #fff;
+    color: #0047c3;
+    border: 2px solid #0047c3;
+}
+
+.next-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 16px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 80vh;
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 20px;
+    text-align: center;
+}
+
+.modal-body img {
+    max-width: 100%;
+    max-height: 60vh;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1f2937;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1001;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.toast.success { background: #059669; }
+.toast.error { background: #dc2626; }
+
+@media (min-width: 900px) {
+    .bottom-btn-container {
+        margin-top: 30px;
+    }
+}
+</style>
+
+<div class="page-container">
+
+    <div class="title">Answer the questions</div>
+    <div class="subtitle">
+        Please provide the requested information to complete your profile.
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- CV Upload -->
+    <div class="label">Do you have a CV/Resume to give us?*</div>
+    <div class="radio-container">
+        <div class="radio-item">
+            <input type="radio" id="cv_yes" name="cv" value="yes" onchange="toggleCVUpload()">
+            <label for="cv_yes">Yes</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="cv_no" name="cv" value="no" onchange="toggleCVUpload()">
+            <label for="cv_no">No</label>
+        </div>
+    </div>
+
+    <!-- Upload CV (shown only if Yes) -->
+    <div id="cvUploadSection" style="display: none;">
+        <div class="label">Upload CV</div>
+        <div class="upload-box" id="box_resume">
+            <div class="upload-left">
+                <span class="file-name placeholder" id="label_resume">No file selected</span>
+            </div>
+            <div class="upload-right">
+                <div class="upload-spinner" id="spinner_resume"></div>
+                <span class="upload-check" id="check_resume">✓</span>
+                <button class="view-btn" id="view_resume" onclick="viewDocument('resume')" title="View">👁</button>
+                <button class="upload-btn" id="btn_resume" onclick="triggerUpload('resume')">Upload</button>
+            </div>
+            <input type="file" id="input_resume" class="hidden-input" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" onchange="handleUpload('resume', this)">
+        </div>
+    </div>
+
+    <!-- Disability Support Worker -->
+    <div class="label">Have you worked as a disability support worker before?*</div>
+    <div class="radio-container">
+        <div class="radio-item">
+            <input type="radio" id="worker_yes" name="worker" value="yes">
+            <label for="worker_yes">Yes</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="worker_no" name="worker" value="no">
+            <label for="worker_no">No</label>
+        </div>
+    </div>
+
+    <!-- Work Hours -->
+    <div class="label">How many hours a week would you like to work?</div>
+    <div class="radio-container">
+        <div class="radio-item">
+            <input type="radio" id="hours_1" name="work_hours" value="1-10">
+            <label for="hours_1">1-10 hours</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="hours_2" name="work_hours" value="11-25">
+            <label for="hours_2">11-25 hours</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="hours_3" name="work_hours" value="26-35">
+            <label for="hours_3">26-35 hours</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="hours_4" name="work_hours" value="36+">
+            <label for="hours_4">More than 36 hours</label>
+        </div>
+    </div>
+
+    <!-- Experience Text Area -->
+    <div class="label">What is your experience?</div>
+    <textarea class="text-area" id="experience" placeholder="Enter your experience"></textarea>
+
+    <!-- Police Check -->
+    <div class="label">Do you have police check done?*</div>
+    <div class="radio-container">
+        <div class="radio-item">
+            <input type="radio" id="police_yes" name="police_check" value="yes">
+            <label for="police_yes">Yes</label>
+        </div>
+        <div class="radio-item">
+            <input type="radio" id="police_no" name="police_check" value="no">
+            <label for="police_no">No</label>
+        </div>
+    </div>
+
+    <!-- BACK & NEXT BUTTONS -->
+    <div class="bottom-btn-container">
+        <button class="back-btn" onclick="window.location.href='/background-check'">Back</button>
+        <button class="next-btn" id="nextBtn" onclick="submitForm()">Next</button>
+    </div>
+
+</div>
+
+<!-- View Document Modal -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-title">View CV/Resume</span>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const uploadedDocs = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if resume already uploaded
+    fetch('/api/check-documents-status')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.status.resume && data.urls.resume) {
+                uploadedDocs['resume'] = data.urls.resume;
+                document.getElementById('cv_yes').checked = true;
+                toggleCVUpload();
+                showUploadSuccess('resume', 'Previously uploaded');
+            }
+        })
+        .catch(error => console.log('No existing resume'));
+});
+
+function toggleCVUpload() {
+    const cvYes = document.getElementById('cv_yes').checked;
+    const cvSection = document.getElementById('cvUploadSection');
+    cvSection.style.display = cvYes ? 'block' : 'none';
+}
+
+function triggerUpload(id) {
+    document.getElementById('input_' + id).click();
+}
+
+function handleUpload(docType, input) {
+    if (!input.files || input.files.length === 0) return;
+    
+    const file = input.files[0];
+    const fileName = file.name;
+    
+    showUploading(docType, fileName);
+    
+    const formData = new FormData();
+    formData.append('doc_type', docType);
+    formData.append('file', file);
+    
+    fetch('/api/upload-document', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            uploadedDocs[docType] = data.file_url;
+            showUploadSuccess(docType, fileName);
+            showToast('CV uploaded successfully!', 'success');
+        } else {
+            showUploadError(docType, data.message);
+            showToast(data.message || 'Upload failed', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Upload error:', error);
+        showUploadError(docType, 'Network error');
+        showToast('Network error. Please try again.', 'error');
+    });
+}
+
+function showUploading(docType, fileName) {
+    const box = document.getElementById('box_' + docType);
+    const label = document.getElementById('label_' + docType);
+    const spinner = document.getElementById('spinner_' + docType);
+    const check = document.getElementById('check_' + docType);
+    const viewBtn = document.getElementById('view_' + docType);
+    const uploadBtn = document.getElementById('btn_' + docType);
+    
+    box.className = 'upload-box uploading';
+    label.textContent = fileName;
+    label.classList.remove('placeholder');
+    spinner.classList.add('show');
+    check.classList.remove('show');
+    viewBtn.classList.remove('show');
+    uploadBtn.disabled = true;
+}
+
+function showUploadSuccess(docType, fileName) {
+    const box = document.getElementById('box_' + docType);
+    const label = document.getElementById('label_' + docType);
+    const spinner = document.getElementById('spinner_' + docType);
+    const check = document.getElementById('check_' + docType);
+    const viewBtn = document.getElementById('view_' + docType);
+    const uploadBtn = document.getElementById('btn_' + docType);
+    
+    box.className = 'upload-box success';
+    label.textContent = fileName;
+    label.classList.remove('placeholder');
+    spinner.classList.remove('show');
+    check.classList.add('show');
+    viewBtn.classList.add('show');
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = 'Replace';
+}
+
+function showUploadError(docType, message) {
+    const box = document.getElementById('box_' + docType);
+    const label = document.getElementById('label_' + docType);
+    const spinner = document.getElementById('spinner_' + docType);
+    const uploadBtn = document.getElementById('btn_' + docType);
+    
+    box.className = 'upload-box';
+    label.textContent = 'Upload failed';
+    spinner.classList.remove('show');
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = 'Retry';
+    
+    setTimeout(() => {
+        label.textContent = 'No file selected';
+        label.classList.add('placeholder');
+        uploadBtn.textContent = 'Upload';
+    }, 3000);
+}
+
+function viewDocument(docType) {
+    const fileUrl = uploadedDocs[docType];
+    if (!fileUrl) {
+        showToast('Document not available', 'error');
+        return;
+    }
+    
+    const modal = document.getElementById('viewModal');
+    const modalBody = document.getElementById('modalBody');
+    
+    const ext = fileUrl.split('.').pop().toLowerCase();
+    const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+    const isPDF = ext === 'pdf';
+    
+    if (isImage) {
+        modalBody.innerHTML = `<img src="${fileUrl}" alt="CV/Resume">`;
+    } else if (isPDF) {
+        modalBody.innerHTML = `<iframe src="${fileUrl}" style="width:100%;height:60vh;border:none;"></iframe>`;
+    } else {
+        modalBody.innerHTML = `<p>Preview not available. <a href="${fileUrl}" target="_blank" style="color:#0047c3;">Open file</a></p>`;
+    }
+    
+    modal.classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('viewModal').classList.remove('show');
+}
+
+function submitForm() {
+    // Validate required fields
+    const cvChoice = document.querySelector('input[name="cv"]:checked');
+    const workerChoice = document.querySelector('input[name="worker"]:checked');
+    const policeChoice = document.querySelector('input[name="police_check"]:checked');
+    
+    if (!cvChoice) {
+        showToast('Please answer if you have a CV', 'error');
+        return;
+    }
+    
+    if (!workerChoice) {
+        showToast('Please answer about work experience', 'error');
+        return;
+    }
+    
+    if (!policeChoice) {
+        showToast('Please answer about police check', 'error');
+        return;
+    }
+    
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.disabled = true;
+    nextBtn.innerHTML = '<div class="btn-spinner"></div> Saving...';
+    
+    const payload = {
+        has_cv: cvChoice.value,
+        worked_before: workerChoice.value,
+        work_hours: document.querySelector('input[name="work_hours"]:checked')?.value || '',
+        experience: document.getElementById('experience').value.trim(),
+        police_check: policeChoice.value
+    };
+    
+    fetch('/api/save-qa-details', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Details saved!', 'success');
+            setTimeout(() => {
+                window.location.href = data.redirect_url || '/add-info';
+            }, 1000);
+        } else {
+            showToast(data.message || 'Failed to save', 'error');
+            nextBtn.disabled = false;
+            nextBtn.innerHTML = 'Next';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Network error', 'error');
+        nextBtn.disabled = false;
+        nextBtn.innerHTML = 'Next';
+    });
+}
+
+function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+document.getElementById('viewModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+</script>
+
+{% endblock %}

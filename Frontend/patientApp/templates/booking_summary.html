@@ -1,0 +1,493 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav = false %}
+{% set page_class = 'patient-booking-summary' %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        background: white;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .page-header .back-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+        text-decoration: none;
+        margin-right: 15px;
+    }
+    
+    .page-header h3 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+    
+    .summary-container {
+        padding: 20px;
+        padding-bottom: 120px;
+    }
+    
+    .caregiver-mini-card {
+        display: flex;
+        align-items: center;
+        background: white;
+        padding: 15px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 15px;
+    }
+    
+    .caregiver-mini-card .avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fc9255;
+        margin-right: 15px;
+    }
+    
+    .care-info h4 {
+        margin: 0 0 5px;
+        font-size: 1.1rem;
+    }
+    
+    .care-info .rating {
+        color: #ffc107;
+        font-size: 0.85rem;
+        margin-bottom: 5px;
+    }
+    
+    .care-info .rating span {
+        color: #666;
+        margin-left: 5px;
+    }
+    
+    .care-info .verify {
+        color: #4ade80;
+        font-size: 0.85rem;
+    }
+    
+    .rate-box {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+    
+    .info-card {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 15px;
+    }
+    
+    .info-card label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 1rem;
+    }
+    
+    .info-card p {
+        margin: 0;
+        color: #555;
+        font-size: 0.95rem;
+    }
+    
+    .two-col {
+        display: flex;
+        gap: 20px;
+    }
+    
+    .two-col > div {
+        flex: 1;
+    }
+    
+    .mt-10 {
+        margin-top: 10px;
+    }
+    
+    .cost-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .cost-row:last-child {
+        border-bottom: none;
+    }
+    
+    .cost-row.total {
+        font-weight: 700;
+        font-size: 1.1rem;
+        border-top: 1px solid #ddd;
+        padding-top: 15px;
+        margin-top: 10px;
+    }
+    
+    .bottom-btn-area {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 15px 20px;
+        background: white;
+        box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+        display: flex;
+        gap: 15px;
+    }
+    
+    .cancel-btn {
+        flex: 1;
+        padding: 15px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 30px;
+        text-align: center;
+        color: #666;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    .cancel-btn:hover {
+        background: #f5f5f5;
+    }
+    
+    .book-btn {
+        flex: 1;
+        padding: 15px;
+        background: linear-gradient(135deg, #fc9255, #ff7b2e);
+        color: white;
+        text-align: center;
+        border-radius: 30px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    
+    .book-btn:hover {
+        opacity: 0.9;
+    }
+    
+    .book-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    .no-booking {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .no-booking i {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    
+    .no-booking h4 {
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .no-booking p {
+        color: #666;
+        margin-bottom: 20px;
+    }
+    
+    .no-booking .btn-home {
+        display: inline-block;
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #fc9255, #ff7b2e);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 600;
+    }
+    
+    .service-badge {
+        display: inline-block;
+        background: #e8f4fd;
+        color: #0066cc;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin-top: 5px;
+    }
+    
+    @media (max-width: 400px) {
+        .two-col {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HEADER -->
+<div class="page-header">
+    <a href="javascript:history.back()" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <h3>Booking Summary</h3>
+</div>
+
+<div class="summary-container" id="summaryContainer">
+    <!-- Content will be populated by JavaScript -->
+    <div class="no-booking" id="noBooking" style="display: none;">
+        <i class="fas fa-calendar-times"></i>
+        <h4>No Booking Found</h4>
+        <p>Please go back and select a caregiver to book.</p>
+        <a href="{{ url_for('home') }}" class="btn-home">Go to Home</a>
+    </div>
+    
+    <div id="bookingContent">
+        <!-- CAREGIVER CARD -->
+        <div class="caregiver-mini-card">
+            <img id="caregiverImg" 
+                 src="https://ui-avatars.com/api/?name=Caregiver&background=fc9255&color=fff&size=150" 
+                 class="avatar"
+                 alt="Caregiver"
+                 onerror="this.src='https://ui-avatars.com/api/?name=Caregiver&background=fc9255&color=fff&size=150'">
+            <div class="care-info">
+                <h4 id="caregiverName">Loading...</h4>
+                <div class="rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                    <span id="reviewCount">(0)</span>
+                </div>
+                <div class="verify">
+                    <i class="fas fa-check-circle"></i> Background check done
+                </div>
+            </div>
+        </div>
+
+        <!-- RATE -->
+        <div class="rate-box">
+            <span>$<span id="hourlyRate">25</span>/hr</span>
+        </div>
+
+        <!-- SERVICE TYPE -->
+        <div class="info-card">
+            <label>Service Type</label>
+            <p><span class="service-badge" id="serviceType">Personal Care</span></p>
+        </div>
+
+        <!-- BOOKING DATE & TIME -->
+        <div class="info-card two-col">
+            <div>
+                <label>Booking Date</label>
+                <p id="bookingDate">-</p>
+            </div>
+            <div>
+                <label>Start Time</label>
+                <p id="bookingTime">-</p>
+            </div>
+        </div>
+
+        <!-- BOOKED FOR -->
+        <div class="info-card">
+            <label>Booked For</label>
+            <p id="patientName">-</p>
+        </div>
+
+        <!-- NOTES (if any) -->
+        <div class="info-card" id="notesCard" style="display: none;">
+            <label>Special Instructions</label>
+            <p id="bookingNotes">-</p>
+        </div>
+
+        <!-- TOTAL COST -->
+        <div class="info-card">
+            <label>Cost Breakdown</label>
+
+            <div class="cost-row">
+                <span>Hourly Rate</span>
+                <strong>$<span id="rateDisplay">25</span>/hr</strong>
+            </div>
+            <div class="cost-row">
+                <span>Duration</span>
+                <strong><span id="durationDisplay">2</span> hours</strong>
+            </div>
+            <div class="cost-row total">
+                <span>Total Amount</span>
+                <strong style="color:#fc9255;">$<span id="totalPrice">50</span></strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BUTTONS -->
+<div class="bottom-btn-area">
+    <button type="button" class="cancel-btn" onclick="cancelBooking()">Cancel</button>
+    <button type="button" class="book-btn" id="confirmBtn" onclick="confirmBooking()">Confirm Booking</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get booking data from session storage
+    const bookingData = JSON.parse(sessionStorage.getItem('pendingBooking'));
+    
+    console.log('Booking data:', bookingData);
+    
+    if (!bookingData) {
+        // No booking data found
+        document.getElementById('bookingContent').style.display = 'none';
+        document.getElementById('noBooking').style.display = 'block';
+        document.querySelector('.bottom-btn-area').style.display = 'none';
+        return;
+    }
+    
+    // Populate the summary with booking data
+    populateSummary(bookingData);
+});
+
+function populateSummary(data) {
+    // Caregiver info
+    document.getElementById('caregiverName').textContent = data.caregiver_name || 'Caregiver';
+    
+    if (data.caregiver_pic) {
+        document.getElementById('caregiverImg').src = data.caregiver_pic;
+    } else {
+        const name = encodeURIComponent(data.caregiver_name || 'Caregiver');
+        document.getElementById('caregiverImg').src = `https://ui-avatars.com/api/?name=${name}&background=fc9255&color=fff&size=150`;
+    }
+    
+    // Rate
+    const rate = data.caregiver_rate || 25;
+    document.getElementById('hourlyRate').textContent = rate;
+    document.getElementById('rateDisplay').textContent = rate;
+    
+    // Service type
+    const serviceLabels = {
+        'personal_care': 'Personal Care',
+        'companionship': 'Companionship',
+        'meal_prep': 'Meal Preparation',
+        'medication': 'Medication Reminder',
+        'transportation': 'Transportation',
+        'housekeeping': 'Light Housekeeping',
+        'respite': 'Respite Care',
+        'overnight': 'Overnight Care',
+        'other': 'Other'
+    };
+    document.getElementById('serviceType').textContent = 
+        data.service_type_label || serviceLabels[data.service_type] || data.service_type || 'Service';
+    
+    // Date and time
+    if (data.date) {
+        const dateObj = new Date(data.date);
+        document.getElementById('bookingDate').textContent = dateObj.toLocaleDateString('en-US', {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    }
+    
+    if (data.start_time) {
+        // Convert 24h to 12h format
+        const [hours, minutes] = data.start_time.split(':');
+        const hour = parseInt(hours);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const hour12 = hour % 12 || 12;
+        document.getElementById('bookingTime').textContent = `${hour12}:${minutes} ${ampm}`;
+    }
+    
+    // Patient name
+    document.getElementById('patientName').textContent = data.patient_name || 'Self';
+    
+    // Duration and total
+    const duration = data.duration_hours || 2;
+    document.getElementById('durationDisplay').textContent = duration;
+    document.getElementById('totalPrice').textContent = data.total_price || (rate * duration);
+    
+    // Notes
+    if (data.notes && data.notes.trim()) {
+        document.getElementById('notesCard').style.display = 'block';
+        document.getElementById('bookingNotes').textContent = data.notes;
+    }
+}
+
+function cancelBooking() {
+    if (confirm('Are you sure you want to cancel this booking?')) {
+        sessionStorage.removeItem('pendingBooking');
+        window.history.back();
+    }
+}
+
+async function confirmBooking() {
+    const confirmBtn = document.getElementById('confirmBtn');
+    const originalText = confirmBtn.textContent;
+    confirmBtn.textContent = 'Processing...';
+    confirmBtn.disabled = true;
+    
+    const bookingData = JSON.parse(sessionStorage.getItem('pendingBooking'));
+    
+    if (!bookingData) {
+        alert('Booking data not found. Please try again.');
+        confirmBtn.textContent = originalText;
+        confirmBtn.disabled = false;
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/confirm-booking', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(bookingData)
+        });
+        
+        const result = await response.json();
+        console.log('Booking result:', result);
+        
+        if (result.success) {
+            // Clear pending booking
+            sessionStorage.removeItem('pendingBooking');
+            
+            // Show success message
+            alert('🎉 Booking confirmed successfully!');
+            
+            // Redirect to bookings page
+            window.location.href = result.redirect_url || '/bookings';
+        } else {
+            alert(result.message || 'Booking failed. Please try again.');
+            confirmBtn.textContent = originalText;
+            confirmBtn.disabled = false;
+        }
+    } catch (error) {
+        console.error('Confirm booking error:', error);
+        alert('Network error. Please try again.');
+        confirmBtn.textContent = originalText;
+        confirmBtn.disabled = false;
+    }
+}
+</script>
+
+{% endblock %}

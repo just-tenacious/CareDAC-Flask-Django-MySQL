@@ -1,0 +1,248 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+body {
+    font-family: "Inter", sans-serif;
+    background: #fff;
+}
+
+/* ===== WRAPPER ===== */
+.form-container {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 22px 20px 150px;
+}
+
+@media (min-width: 900px) {
+    .form-container {
+        max-width: 520px;
+        padding-top: 40px;
+    }
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.top-bar h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* ===== PROFILE IMAGE ===== */
+.profile-img-box {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 25px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+}
+
+.profile-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.edit-icon {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: white;
+    border-radius: 50%;
+    padding: 6px;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.15);
+}
+
+/* ===== INPUT LABEL ===== */
+.label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    margin-bottom: 6px;
+}
+
+/* ===== INPUT FIELD ===== */
+.input-box {
+    width: 100%;
+    border: 1.5px solid #cfd5e0;
+    border-radius: 12px;
+    padding: 14px 15px;
+    font-size: 15px;
+    margin-bottom: 18px;
+    outline: none;
+    transition: border 0.2s;
+}
+
+.input-box:focus {
+    border-color: #0047c3;
+}
+
+.flex-row {
+    display: flex;
+    gap: 16px;
+}
+
+.flex-col {
+    flex: 1;
+}
+
+/* ===== GENDER RADIO ===== */
+.gender-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.gender-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.gender-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #ff7a32; /* exact orange */
+}
+
+/* ===== LOCATION BUTTON ===== */
+.location-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1.5px solid #cfd5e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    font-size: 15px;
+    background: #fff;
+}
+
+/* ===== SAVE BUTTON ===== */
+.save-btn {
+    width: 100%;
+    background: #0047c3;
+    color: white;
+    border: none;
+    padding: 16px 0;
+    border-radius: 32px;
+    font-size: 17px;
+    margin-top: 16px;
+    cursor: pointer;
+}
+
+@media (min-width: 900px) {
+    .save-btn {
+        max-width: 300px;
+        margin: 20px auto 0;
+        display: block;
+    }
+}
+</style>
+
+
+<div class="form-container">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <span style="font-size:20px; cursor:pointer;" onclick="history.back()">&#8592;</span>
+        <h3>Member</h3>
+    </div>
+
+    <!-- PROFILE IMAGE -->
+    <div class="profile-img-box">
+        <img src="/static/member.jpg">
+        <div class="edit-icon">✎</div>
+    </div>
+
+    <!-- FULL NAME -->
+    <div class="label">Full name</div>
+    <input class="input-box" placeholder="Enter Fill name">
+
+    <!-- MOBILE NUMBER -->
+    <div class="label">Mobile Number</div>
+    <input class="input-box" placeholder="Enter mobile number">
+
+    <!-- EMERGENCY MOBILE -->
+    <div class="label">Emergency Mobile Number</div>
+    <input class="input-box" placeholder="Enter emergency mobile number">
+
+    <!-- DOB -->
+    <div class="label">Date of birth</div>
+    <input class="input-box" placeholder="DD/MM/YYYY">
+
+    <!-- GENDER -->
+    <div class="label">Gender</div>
+    <div class="gender-row">
+        <label class="gender-option">
+            <input type="radio" name="gender" checked> Male
+        </label>
+        <label class="gender-option">
+            <input type="radio" name="gender"> Female
+        </label>
+        <label class="gender-option">
+            <input type="radio" name="gender"> Non-Binary
+        </label>
+    </div>
+
+    <!-- LOCATION BUTTON -->
+    <div class="location-btn">
+        Use my current location
+        <span>📍</span>
+    </div>
+
+    <!-- ADDRESS -->
+    <div class="label">Address Line 1</div>
+    <input class="input-box" placeholder="Enter address">
+
+    <div class="label">Address Line 2</div>
+    <input class="input-box" placeholder="Enter address">
+
+    <!-- COUNTRY + STATE -->
+    <div class="flex-row">
+        <div class="flex-col">
+            <div class="label">Country</div>
+            <select class="input-box">
+                <option>Select Country</option>
+            </select>
+        </div>
+
+        <div class="flex-col">
+            <div class="label">State</div>
+            <select class="input-box">
+                <option>State</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- CITY + PIN -->
+    <div class="flex-row">
+        <div class="flex-col">
+            <div class="label">City</div>
+            <input class="input-box" placeholder="Enter city">
+        </div>
+
+        <div class="flex-col">
+            <div class="label">Pin Code</div>
+            <input class="input-box" placeholder="Enter pin code">
+        </div>
+    </div>
+
+    <!-- SAVE -->
+    <button class="save-btn">Save</button>
+
+</div>
+
+{% endblock %}

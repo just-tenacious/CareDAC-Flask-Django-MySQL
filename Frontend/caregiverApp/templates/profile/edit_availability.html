@@ -1,0 +1,442 @@
+{% extends "layout.html" %}
+{% block title %}Edit Availability{% endblock %}
+{% set show_bottom_nav=false %}
+{% block content %}
+<style>
+/* ================= BASE ================= */
+body {
+    background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.page-container {
+    max-width: 420px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 140px;
+}
+
+/* ================= HEADER ================= */
+.page-header {
+    background: #ffffff;
+    padding: 18px 16px 22px;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.header-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* ================= DAY BLOCK ================= */
+.day-block {
+    padding: 16px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Toggle */
+.toggle {
+    width: 46px;
+    height: 26px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.toggle.active {
+    background: #0a4fb3;
+}
+
+.toggle span {
+    width: 22px;
+    height: 22px;
+    background: #ffffff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: all 0.3s;
+}
+
+.toggle.active span {
+    left: 22px;
+}
+
+.day-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Add button */
+.add-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background: #f3f4f6;
+}
+
+/* ================= TIME ROW ================= */
+.time-slots-container {
+    margin-top: 12px;
+}
+
+.time-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.time-group {
+    flex: 1;
+}
+
+.time-label {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 6px;
+}
+
+.time-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #6b7280;
+    font-size: 14px;
+}
+
+.remove-btn {
+    font-size: 22px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 8px;
+    color: #dc2626;
+}
+
+.remove-btn:hover {
+    color: #b91c1c;
+}
+
+/* ================= DISABLED ================= */
+.day-block.disabled {
+    opacity: 0.5;
+}
+
+.day-block.disabled .time-slots-container {
+    display: none;
+}
+
+.not-available {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 8px;
+}
+
+/* ================= BOTTOM BUTTONS ================= */
+.bottom-actions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    padding: 12px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+}
+
+.btn-outline {
+    border: 1.5px solid #2563eb;
+    background: #ffffff;
+    color: #2563eb;
+    padding: 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: #0a4fb3;
+    color: #ffffff;
+    padding: 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+/* ================= TOAST ================= */
+.toast {
+    position: fixed;
+    bottom: 160px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.toast.show {
+    opacity: 1;
+}
+
+.toast.success {
+    background: #059669;
+}
+
+.toast.error {
+    background: #dc2626;
+}
+
+/* ================= DESKTOP ================= */
+@media (min-width: 768px) {
+    .page-container {
+        margin-top: 40px;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+}
+</style>
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-row">
+            <button class="back-btn" onclick="history.back()">&#8592;</button>
+            <div class="header-title">Edit Availability</div>
+        </div>
+    </div>
+
+    <!-- Days Container -->
+    <div id="daysContainer">
+        <!-- Will be populated by JavaScript -->
+    </div>
+
+</div>
+
+<!-- Bottom Buttons -->
+<div class="bottom-actions">
+    <button class="btn-outline" onclick="history.back()">Cancel</button>
+    <button class="btn-primary" id="submitBtn" onclick="saveAvailability()">Submit</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Days of week
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+// Schedule data
+let schedule = {};
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    initializeSchedule();
+    renderDays();
+});
+
+// Initialize schedule with defaults
+function initializeSchedule() {
+    days.forEach(day => {
+        if (day === 'Saturday' || day === 'Sunday') {
+            schedule[day] = {
+                enabled: false,
+                slots: []
+            };
+        } else {
+            schedule[day] = {
+                enabled: true,
+                slots: [{ start: '09:00', end: '17:00' }]
+            };
+        }
+    });
+}
+
+// Render all days
+function renderDays() {
+    const container = document.getElementById('daysContainer');
+    let html = '';
+    
+    days.forEach(day => {
+        const dayData = schedule[day];
+        const isEnabled = dayData.enabled;
+        
+        html += `
+            <div class="day-block ${!isEnabled ? 'disabled' : ''}" id="block-${day}">
+                <div class="day-header">
+                    <div class="toggle ${isEnabled ? 'active' : ''}" onclick="toggleDay('${day}')">
+                        <span></span>
+                    </div>
+                    <div class="day-name">${day}</div>
+                    ${isEnabled ? `<button class="add-btn" onclick="addSlot('${day}')">+</button>` : '<div style="width:36px"></div>'}
+                </div>
+                
+                ${isEnabled ? renderTimeSlots(day) : '<div class="not-available">🌙 Not available</div>'}
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// Render time slots for a day
+function renderTimeSlots(day) {
+    const slots = schedule[day].slots;
+    
+    if (slots.length === 0) {
+        return '<div class="not-available">No time slots added</div>';
+    }
+    
+    let html = '<div class="time-slots-container">';
+    
+    slots.forEach((slot, index) => {
+        html += `
+            <div class="time-row" id="slot-${day}-${index}">
+                <div class="time-group">
+                    <div class="time-label">Start Time</div>
+                    <input type="time" class="time-input" value="${slot.start}" 
+                           onchange="updateSlot('${day}', ${index}, 'start', this.value)">
+                </div>
+                <div class="time-group">
+                    <div class="time-label">End Time</div>
+                    <input type="time" class="time-input" value="${slot.end}"
+                           onchange="updateSlot('${day}', ${index}, 'end', this.value)">
+                </div>
+                <button class="remove-btn" onclick="removeSlot('${day}', ${index})">×</button>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    return html;
+}
+
+// Toggle day enabled/disabled
+function toggleDay(day) {
+    schedule[day].enabled = !schedule[day].enabled;
+    
+    // Add default slot if enabling and no slots exist
+    if (schedule[day].enabled && schedule[day].slots.length === 0) {
+        schedule[day].slots.push({ start: '09:00', end: '17:00' });
+    }
+    
+    renderDays();
+}
+
+// Add time slot
+function addSlot(day) {
+    schedule[day].slots.push({ start: '09:00', end: '17:00' });
+    renderDays();
+}
+
+// Remove time slot
+function removeSlot(day, index) {
+    schedule[day].slots.splice(index, 1);
+    renderDays();
+}
+
+// Update time slot
+function updateSlot(day, index, field, value) {
+    schedule[day].slots[index][field] = value;
+}
+
+// Show toast
+function showToast(message, type = 'info') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast show ${type}`;
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+// Save availability
+async function saveAvailability() {
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving...';
+    
+    try {
+        const response = await fetch('/api/availability/save-weekly', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ schedule: schedule })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(data.message || 'Availability saved!', 'success');
+            
+            setTimeout(() => {
+                window.location.href = '/my-availability';
+            }, 1500);
+        } else {
+            showToast(data.message || 'Failed to save', 'error');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit';
+        }
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('An error occurred', 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit';
+    }
+}
+</script>
+
+{% endblock %}

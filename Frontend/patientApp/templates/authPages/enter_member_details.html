@@ -1,0 +1,716 @@
+{% extends "base-auth.html" %}
+
+{% block title %}Enter Member Details - {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+  /* ==================== MINIMAL CUSTOM STYLES ==================== */
+  .icon-input {
+    display: flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.7rem;
+  }
+
+  .icon-input i {
+    color: #64748b;
+    margin-right: 10px;
+    width: 20px;
+    text-align: center;
+  }
+
+  .icon-input input {
+    border: none;
+    flex: 1;
+    outline: none;
+    font-size: 1rem;
+  }
+
+  .icon-input:focus-within {
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 0.2rem rgba(29, 78, 216, 0.15);
+  }
+
+  .location-btn {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    padding: 0.8rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #111827;
+    font-weight: 500;
+  }
+
+  .location-btn:hover {
+    background-color: #f8fafc;
+    border-color: #1d4ed8;
+  }
+
+  .location-btn:active {
+    transform: scale(0.98);
+  }
+
+  .location-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  /* Phone validation feedback */
+  .phone-error {
+    color: #dc2626;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    display: none;
+  }
+
+  .icon-input.error {
+    border-color: #dc2626;
+  }
+
+  .icon-input.success {
+    border-color: #16a34a;
+  }
+
+  /* Flatpickr Custom Styling */
+  .flatpickr-calendar {
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    border: none;
+  }
+
+  .flatpickr-day.selected {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+  }
+
+  .flatpickr-day.selected:hover {
+    background: #1e40af;
+    border-color: #1e40af;
+  }
+
+  .flatpickr-day:hover {
+    background: #e0e7ff;
+    border-color: #e0e7ff;
+  }
+
+  .flatpickr-current-month .flatpickr-monthDropdown-months {
+    appearance: none;
+  }
+
+  .flatpickr-months .flatpickr-prev-month:hover svg,
+  .flatpickr-months .flatpickr-next-month:hover svg {
+    fill: #1d4ed8;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5" style="max-width: 540px;">
+
+  <!-- Page Header -->
+  <div class="mb-4">
+    <h4 class="fw-bold mb-2">Enter Member Details</h4>
+    <p class="text-muted small mb-0">Need to add perfect details</p>
+  </div>
+
+  <!-- Form -->
+  <form method="POST" action="/enter-member-details" id="memberForm">
+
+    <!-- Full Name -->
+    <div class="mb-3">
+      <label for="fullName" class="form-label fw-semibold">Full Name</label>
+      <div class="icon-input">
+        <i class="fas fa-user"></i>
+        <input 
+          type="text" 
+          id="fullName"
+          name="fullName" 
+          placeholder="Enter full name" 
+          required 
+        />
+      </div>
+    </div>
+
+    <!-- Date of Birth -->
+    <div class="mb-3">
+      <label for="dob" class="form-label fw-semibold">Date of Birth</label>
+      <div class="icon-input">
+        <i class="fas fa-calendar-alt"></i>
+        <input 
+          type="text" 
+          id="dob"
+          name="dob" 
+          placeholder="DD/MM/YYYY" 
+          required 
+          readonly
+        />
+      </div>
+    </div>
+
+    <!-- Phone Number -->
+    <div class="mb-3">
+      <label for="phone" class="form-label fw-semibold">Phone number</label>
+      <div class="icon-input" id="phoneInputWrapper">
+        <i class="fas fa-phone-alt"></i>
+        <input 
+          type="tel" 
+          id="phone"
+          name="phone" 
+          placeholder="Enter 10 digit number" 
+          maxlength="10"
+          required 
+        />
+      </div>
+      <div class="phone-error" id="phoneError">Please enter exactly 10 digits</div>
+    </div>
+
+    <!-- Gender -->
+    <div class="mb-4">
+      <label class="form-label fw-semibold mb-2">Gender</label>
+      <div class="d-flex gap-3">
+        <div class="form-check">
+          <input 
+            class="form-check-input" 
+            type="radio" 
+            name="gender" 
+            id="male" 
+            value="Male" 
+            checked
+          />
+          <label class="form-check-label fw-semibold" for="male">
+            Male
+          </label>
+        </div>
+        <div class="form-check">
+          <input 
+            class="form-check-input" 
+            type="radio" 
+            name="gender" 
+            id="female" 
+            value="Female"
+          />
+          <label class="form-check-label fw-semibold" for="female">
+            Female
+          </label>
+        </div>
+        <div class="form-check">
+          <input 
+            class="form-check-input" 
+            type="radio" 
+            name="gender" 
+            id="nonbinary" 
+            value="Non-Binary"
+          />
+          <label class="form-check-label fw-semibold" for="nonbinary">
+            Non-Binary
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location Button -->
+    <div class="mb-4">
+      <button type="button" class="location-btn" id="locationBtn" onclick="getLocation()">
+        <span>
+          <i class="fas fa-crosshairs me-2 text-primary"></i>
+          Use my current location
+        </span>
+        <i class="bi bi-chevron-right text-muted"></i>
+      </button>
+    </div>
+
+    <!-- Address Line 1 -->
+    <div class="mb-3">
+      <label for="address1" class="form-label fw-semibold">Address Line 1</label>
+      <input 
+        type="text" 
+        class="form-control" 
+        id="address1"
+        name="address1" 
+        placeholder="Enter address" 
+        required
+      />
+    </div>
+
+    <!-- Address Line 2 -->
+    <div class="mb-3">
+      <label for="address2" class="form-label fw-semibold">Address Line 2</label>
+      <input 
+        type="text" 
+        class="form-control" 
+        id="address2"
+        name="address2" 
+        placeholder="Enter address"
+      />
+    </div>
+
+    <!-- Country and State -->
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label for="country" class="form-label fw-semibold">Country</label>
+        <select class="form-select" id="country" name="country" required>
+          <option value="">Select Country</option>
+        </select>
+      </div>
+      <div class="col-6">
+        <label for="state" class="form-label fw-semibold">State</label>
+        <select class="form-select" id="state" name="state" required>
+          <option value="">Select State</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- City and Pin Code -->
+    <div class="row g-3 mb-4">
+      <div class="col-6">
+        <label for="city" class="form-label fw-semibold">City</label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="city"
+          name="city" 
+          placeholder="Enter city" 
+          required
+        />
+      </div>
+      <div class="col-6">
+        <label for="pincode" class="form-label fw-semibold">Pin Code</label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="pincode"
+          name="pincode" 
+          placeholder="Enter pin code" 
+          required
+        />
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 fw-semibold shadow-sm">
+      Save
+    </button>
+
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+  // ==================== COUNTRIES DATA ====================
+  const countriesAndStates = {
+    "Australia": ["New South Wales", "Victoria", "Queensland", "Western Australia", "South Australia", "Tasmania"],
+    "India": ["Maharashtra", "Gujarat", "Karnataka", "Tamil Nadu", "Delhi", "Kerala", "Uttar Pradesh", "West Bengal"],
+    "United States": ["California", "New York", "Texas", "Florida", "Illinois", "Washington"],
+    "United Kingdom": ["England", "Scotland", "Wales", "Northern Ireland"],
+    "Canada": ["Ontario", "Quebec", "British Columbia", "Alberta"]
+  };
+
+  // ==================== GET URL PARAMETERS ====================
+  function getUrlParam(param) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(param);
+  }
+
+  // ==================== INITIALIZE ====================
+  document.addEventListener('DOMContentLoaded', async function() {
+    console.log('Member Details Page Loaded');
+
+    // Get URL parameters
+    const flowType = getUrlParam('type') || 'other';
+    const relation = getUrlParam('relation') || localStorage.getItem('careRelation') || 'other';
+    
+    console.log('Flow Type:', flowType);
+    console.log('Relation:', relation);
+
+    // Update page title based on relation
+    updatePageTitle(relation);
+
+    // Initialize Flatpickr
+    flatpickr("#dob", {
+      dateFormat: "d/m/Y",
+      maxDate: "today",
+      minDate: new Date().fp_incr(-43800), // 120 years ago
+      allowInput: false
+    });
+
+    // Populate countries
+    populateCountries();
+
+    // ==================== AUTO-FILL BASED ON FLOW TYPE ====================
+    if (flowType === 'self') {
+      console.log('→ SELF flow: Auto-filling from user data');
+      await autoFillFromUserData();
+    } else {
+      console.log('→ OTHER flow: Empty form with pre-filled postcode');
+      prefillFromCareData();
+    }
+
+    // Store relation for form submission
+    document.getElementById('memberForm').setAttribute('data-relation', relation);
+  });
+
+  // ==================== UPDATE PAGE TITLE ====================
+  function updatePageTitle(relation) {
+    const titles = {
+      'self': 'Enter Your Details',
+      'child': 'Enter Child Details',
+      'partner': 'Enter Partner Details',
+      'client': 'Enter Client Details',
+      'other': 'Enter Member Details'
+    };
+    
+    const header = document.querySelector('.mb-4 h4');
+    if (header) {
+      header.textContent = titles[relation] || 'Enter Member Details';
+    }
+  }
+
+  // ==================== AUTO-FILL FROM USER DATA (SELF FLOW) ====================
+  async function autoFillFromUserData() {
+    try {
+      const response = await fetch('/api/get-patient-details');
+      const result = await response.json();
+
+      if (result.success && result.data) {
+        const userData = result.data;
+        console.log('User data for auto-fill:', userData);
+
+        // Auto-fill Full Name
+        if (userData.full_name) {
+          document.getElementById('fullName').value = userData.full_name;
+        }
+
+        // Auto-fill DOB (convert YYYY-MM-DD to DD/MM/YYYY)
+        if (userData.dob) {
+          const dobParts = userData.dob.split('-');
+          if (dobParts.length === 3) {
+            const formattedDob = `${dobParts[2]}/${dobParts[1]}/${dobParts[0]}`;
+            document.getElementById('dob').value = formattedDob;
+            // Also set in flatpickr
+            const fp = document.getElementById('dob')._flatpickr;
+            if (fp) {
+              fp.setDate(formattedDob, true, "d/m/Y");
+            }
+          }
+        }
+
+        // Auto-fill Phone
+        if (userData.phone) {
+          document.getElementById('phone').value = userData.phone;
+        }
+
+        // Auto-fill Gender
+        if (userData.gender) {
+          const genderRadio = document.querySelector(`input[name="gender"][value="${userData.gender}"]`);
+          if (genderRadio) genderRadio.checked = true;
+        }
+
+        // Auto-fill Address fields (if exist)
+        if (userData.address) {
+          document.getElementById('address1').value = userData.address;
+        }
+        if (userData.city) {
+          document.getElementById('city').value = userData.city;
+        }
+        if (userData.pincode) {
+          document.getElementById('pincode').value = userData.pincode;
+        }
+        
+        // Set country and state
+        if (userData.country) {
+          const countrySelect = document.getElementById('country');
+          countrySelect.value = userData.country;
+          updateStates(userData.country);
+          
+          setTimeout(() => {
+            if (userData.state) {
+              document.getElementById('state').value = userData.state;
+            }
+          }, 100);
+        }
+
+        // Show notification
+        showNotification('Your details have been auto-filled!', 'success');
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      showNotification('Could not load your details. Please fill manually.', 'warning');
+    }
+  }
+
+  // ==================== PRE-FILL FROM CARE DATA (OTHER FLOW) ====================
+  function prefillFromCareData() {
+    const careDataStr = sessionStorage.getItem('careData');
+    if (careDataStr) {
+      try {
+        const careData = JSON.parse(careDataStr);
+        
+        // Pre-fill postcode from step 2
+        if (careData.postcode) {
+          document.getElementById('pincode').value = careData.postcode;
+          console.log('Pre-filled postcode:', careData.postcode);
+        }
+        
+        // You could also pre-fill age if there's an age field
+        // if (careData.age) { ... }
+        
+      } catch (e) {
+        console.error('Error parsing care data:', e);
+      }
+    }
+  }
+
+  // ==================== SHOW NOTIFICATION ====================
+  function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info'} alert-dismissible fade show`;
+    notification.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
+    notification.innerHTML = `
+      <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+      ${message}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+      notification.remove();
+    }, 4000);
+  }
+
+  // ==================== POPULATE COUNTRIES ====================
+  function populateCountries() {
+    const countrySelect = document.getElementById('country');
+    Object.keys(countriesAndStates).sort().forEach(country => {
+      const option = document.createElement('option');
+      option.value = country;
+      option.textContent = country;
+      countrySelect.appendChild(option);
+    });
+  }
+
+  // ==================== UPDATE STATES ====================
+  function updateStates(country) {
+    const stateSelect = document.getElementById('state');
+    stateSelect.innerHTML = '<option value="">Select State</option>';
+    
+    if (countriesAndStates[country]) {
+      countriesAndStates[country].forEach(state => {
+        const option = document.createElement('option');
+        option.value = state;
+        option.textContent = state;
+        stateSelect.appendChild(option);
+      });
+    }
+  }
+
+  document.getElementById('country').addEventListener('change', function() {
+    updateStates(this.value);
+  });
+
+  // ==================== PHONE VALIDATION ====================
+  const phoneInput = document.getElementById('phone');
+  const phoneInputWrapper = document.getElementById('phoneInputWrapper');
+  const phoneError = document.getElementById('phoneError');
+
+  phoneInput.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length > 10) value = value.substring(0, 10);
+    e.target.value = value;
+
+    if (value.length === 10) {
+      phoneInputWrapper.classList.remove('error');
+      phoneInputWrapper.classList.add('success');
+      phoneError.style.display = 'none';
+    } else if (value.length > 0) {
+      phoneInputWrapper.classList.remove('success');
+      phoneInputWrapper.classList.add('error');
+      phoneError.style.display = 'block';
+    } else {
+      phoneInputWrapper.classList.remove('error', 'success');
+      phoneError.style.display = 'none';
+    }
+  });
+
+  // ==================== GEOLOCATION ====================
+  function getLocation() {
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser.');
+      return;
+    }
+
+    const btn = document.getElementById('locationBtn');
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<span><i class="fas fa-spinner fa-spin me-2"></i>Getting location...</span>';
+    btn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude: lat, longitude: lon } = position.coords;
+
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`
+          );
+          const data = await response.json();
+          const addr = data.address;
+
+          if (addr) {
+            // Fill address fields
+            const addressParts = [addr.road, addr.suburb, addr.neighbourhood].filter(Boolean);
+            document.getElementById('address1').value = addressParts.join(', ') || '';
+            document.getElementById('city').value = addr.city || addr.town || addr.village || '';
+            document.getElementById('pincode').value = addr.postcode || '';
+
+            // Try to match country
+            const countrySelect = document.getElementById('country');
+            for (let opt of countrySelect.options) {
+              if (opt.value.toLowerCase().includes(addr.country?.toLowerCase()) ||
+                  addr.country?.toLowerCase().includes(opt.value.toLowerCase())) {
+                countrySelect.value = opt.value;
+                updateStates(opt.value);
+
+                setTimeout(() => {
+                  const stateSelect = document.getElementById('state');
+                  for (let sopt of stateSelect.options) {
+                    if (sopt.value.toLowerCase().includes(addr.state?.toLowerCase()) ||
+                        addr.state?.toLowerCase().includes(sopt.value.toLowerCase())) {
+                      stateSelect.value = sopt.value;
+                      break;
+                    }
+                  }
+                }, 100);
+                break;
+              }
+            }
+
+            showNotification('Location captured! Please verify.', 'success');
+          }
+        } catch (error) {
+          console.error('Geocoding error:', error);
+          showNotification('Could not get address. Please enter manually.', 'warning');
+        }
+
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        showNotification('Unable to get location. Please enter manually.', 'warning');
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+
+  // ==================== FORM SUBMISSION ====================
+  document.getElementById('memberForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Validate phone
+    const phone = document.getElementById('phone').value;
+    if (phone.length !== 10) {
+      showNotification('Phone number must be exactly 10 digits', 'warning');
+      document.getElementById('phone').focus();
+      return;
+    }
+
+    // Get form data
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+
+    // Get relation from form attribute or URL/localStorage
+    const relation = this.getAttribute('data-relation') || 
+                     getUrlParam('relation') || 
+                     localStorage.getItem('careRelation') || 
+                     'other';
+
+    // Combine address
+    const fullAddress = data.address2 
+      ? `${data.address1}, ${data.address2}` 
+      : data.address1;
+
+    // Get care data from session
+    const careDataStr = sessionStorage.getItem('careData');
+    const careData = careDataStr ? JSON.parse(careDataStr) : {};
+
+    // Prepare payload for Django
+    const payload = {
+      fullName: data.fullName,
+      dob: data.dob,  // DD/MM/YYYY format - will be converted in Flask
+      phone: data.phone,
+      gender: data.gender,
+      address: fullAddress,
+      city: data.city,
+      state: data.state,
+      country: data.country,
+      pincode: data.pincode,
+      relation: relation,  // This is the key field!
+      // Additional care data
+      age: careData.age || null,
+      helpOption: careData.helpOption || '',
+      services: careData.services || []
+    };
+
+    console.log('Submitting member details:', payload);
+
+    // Show loading
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+    submitBtn.disabled = true;
+
+    try {
+      const response = await fetch('/api/save-member-details', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      console.log('Response:', result);
+
+      if (result.success) {
+        // Clear session data
+        sessionStorage.removeItem('careData');
+        localStorage.removeItem('careRelation');
+        localStorage.removeItem('careFlowType');
+        localStorage.removeItem('careWho');
+
+        showNotification('Details saved successfully!', 'success');
+        
+        setTimeout(() => {
+          window.location.href = result.redirect_url || '/home';
+        }, 1500);
+      } else {
+        showNotification(result.message || 'Failed to save. Please try again.', 'warning');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Network error. Please try again.', 'warning');
+      submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+    }
+  });
+
+  console.log('Member Details Script Loaded!');
+</script>
+{% endblock %}

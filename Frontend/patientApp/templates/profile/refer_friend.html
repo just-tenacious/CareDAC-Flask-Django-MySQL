@@ -1,0 +1,225 @@
+{% extends "layout.html" %}
+
+{% block page_class %}refer-friend-page{% endblock %}
+
+{% block content %}
+<style>
+
+.refer-container {
+    margin: 3% 5%;
+    font-family: "Inter", sans-serif;
+}
+
+/* ------ TOP BAR ------- */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 20px;
+}
+
+.top-bar a i {
+    font-size: 20px;
+}
+
+.top-bar h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* ------- INPUT STYLES ------- */
+.label {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #444;
+}
+
+.input-group {
+    position: relative;
+    margin-top: 6px;
+}
+
+.input-group i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: #777;
+}
+
+.input-box {
+    width: 100%;
+    padding: 14px 14px 14px 42px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+/* ------- LOCATION BUTTON ------- */
+.location-btn {
+    margin: 16px 0;
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    background: #f7f8fc;
+    font-size: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.location-btn i {
+    font-size: 20px;
+}
+
+/* ------- 2 COLUMN ------- */
+.row-2 {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.row-2 input,
+.row-2 select {
+    flex: 1;
+}
+
+/* ------- INVITE BUTTON ------- */
+.invite-btn {
+    margin-top: 40px;
+    width: 100%;
+    padding: 16px;
+    background: #004db3;
+    color: white;
+    font-size: 18px;
+    border-radius: 30px;
+    border: none;
+    text-align: center;
+}
+
+</style>
+
+<div class="refer-container">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <a href="{{ url_for('profile') }}">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <h3>Refer friend</h3>
+    </div>
+
+    <form method="POST" action="{{ url_for('refer_friend') }}">
+
+        <!-- FULL NAME -->
+        <div class="label">Full name</div>
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" class="input-box" name="full_name" placeholder="Enter Fill name">
+        </div>
+
+        <!-- EMAIL -->
+        <div class="label">Email</div>
+        <div class="input-group">
+            <i class="fas fa-envelope"></i>
+            <input type="email" class="input-box" name="email" placeholder="Enter email">
+        </div>
+
+        <!-- PHONE -->
+        <div class="label">Phone number</div>
+        <div class="input-group">
+            <i class="fas fa-phone"></i>
+            <input type="text" class="input-box" name="phone" placeholder="Enter Phone number">
+        </div>
+
+        <!-- LOCATION BUTTON -->
+        <button type="button" class="location-btn" onclick="getLocation()">
+            Use my current location
+            <i class="fas fa-crosshairs"></i>
+        </button>
+
+        <!-- ADDRESS LINE 1 -->
+        <div class="label">Address Line 1</div>
+        <input type="text" id="address1" class="input-box" name="address1" placeholder="Enter address">
+
+        <!-- ADDRESS LINE 2 -->
+        <div class="label">Address Line 2</div>
+        <input type="text" id="address2" class="input-box" name="address2" placeholder="Enter address">
+
+        <!-- COUNTRY + STATE -->
+        <div class="label" style="margin-top:15px;">Country</div>
+        <div class="row-2">
+            <select id="country" class="input-box" name="country">
+                <option>Select Country</option>
+            </select>
+
+            <select id="state" class="input-box" name="state">
+                <option>State</option>
+            </select>
+        </div>
+
+        <!-- CITY + PIN -->
+        <div class="label" style="margin-top:15px;">City</div>
+        <div class="row-2">
+            <input type="text" id="city" class="input-box" name="city" placeholder="Enter city">
+            <input type="text" id="pincode" class="input-box" name="pincode" placeholder="Enter pin code">
+        </div>
+
+        <button class="invite-btn">Invite now</button>
+
+    </form>
+
+</div>
+
+<script>
+// ------------------ GET CURRENT LOCATION ------------------
+function getLocation() {
+    if (!navigator.geolocation) {
+        alert("Geolocation not supported");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(success, error);
+}
+
+function error() {
+    alert("Unable to retrieve your location");
+}
+
+function success(position) {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+
+    // Reverse Geocode with mandatory headers
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`, {
+        headers: {
+            "User-Agent": "ReferFriendApp/1.0",  
+            "Accept-Language": "en"
+        }
+    })
+        .then(response => response.json())
+        .then(data => {
+            const address = data.address;
+
+            document.getElementById("address1").value =
+                (address.road || "") + " " + (address.house_number || "");
+
+            document.getElementById("city").value = 
+                address.city || address.town || address.village || "";
+
+            document.getElementById("state").value = address.state || "";
+            document.getElementById("country").value = address.country || "";
+            document.getElementById("pincode").value = address.postcode || "";
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Unable to fetch address");
+        });
+}
+
+</script>
+
+{% endblock %}

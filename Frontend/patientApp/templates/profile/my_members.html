@@ -1,0 +1,161 @@
+{% extends "layout.html" %}
+
+{% block page_class %}my-members-page{% endblock %}
+
+{% block content %}
+<style>
+/* PAGE CONTAINER */
+.members-container {
+    margin: 2% 5%;
+    font-family: "Inter", sans-serif;
+}
+
+/* TOP BAR */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+}
+
+.top-bar i {
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.top-bar h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* MEMBER CARD */
+.member-card {
+    background: #ffffff;
+    padding: 16px 18px;
+    border-radius: 18px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+/* AVATAR IMAGE */
+.member-photo {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+/* INITIALS CIRCLE */
+.member-initials {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: #e3efff;
+    color: #2a62d1;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+/* MEMBER INFO */
+.member-info {
+    margin-left: 16px;
+    flex: 1;
+}
+
+.member-info h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.member-info p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: #666;
+}
+
+/* GENDER LABEL */
+.gender {
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    color: #555;
+    gap: 4px;
+}
+
+/* ADD BUTTON */
+.add-member-btn {
+    display: block;
+    width: 100%;
+    background: #004aad;
+    color: #fff;
+    padding: 14px 0;
+    border-radius: 28px;
+    font-size: 16px;
+    text-align: center;
+    margin-top: 40px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+@media(max-width: 600px){
+    .members-container {
+        margin: 2% 3%;
+    }
+}
+</style>
+
+
+<div class="members-container">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <a href="{{ url_for('profile') }}">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <h3>My members</h3>
+    </div>
+
+    <!-- MEMBER LIST -->
+    {% for m in members %}
+    <div class="member-card">
+
+        {% if m.photo %}
+        <img src="{{ m.photo }}" class="member-photo">
+        {% else %}
+        <div class="member-initials">
+            {{ m.initials }}
+        </div>
+        {% endif %}
+
+        <div class="member-info">
+            <h4>{{ m.name }}</h4>
+            <p>{{ m.age }} years</p>
+        </div>
+
+        <div class="gender">
+            {% if m.gender == "Male" %}
+                <i class="fas fa-mars"></i>
+            {% else %}
+                <i class="fas fa-venus"></i>
+            {% endif %}
+            {{ m.gender }}
+        </div>
+
+    </div>
+    {% endfor %}
+
+    <!-- ADD BUTTON -->
+    <a href="{{ url_for('my_members') }}" class="add-member-btn">
+        Add Member
+    </a>
+
+</div>
+
+{% endblock %}

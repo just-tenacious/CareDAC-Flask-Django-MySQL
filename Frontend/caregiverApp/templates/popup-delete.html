@@ -1,0 +1,107 @@
+<style>
+/* Popup Background Overlay */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.35);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+/* Popup Card */
+.popup-box {
+    background: #ffffff;
+    width: 330px;
+    padding: 28px 20px 25px 20px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+
+/* Trash Icon Circle */
+.popup-icon {
+    width: 70px;
+    height: 70px;
+    background: #FDE8E8;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: auto;
+}
+
+.popup-icon i {
+    font-size: 30px;
+    color: #D64545;
+}
+
+/* Title */
+.popup-title {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1F2937;
+}
+
+/* Subtitle */
+.popup-sub {
+    font-size: 14px;
+    margin-top: 10px;
+    color: #6B7280;
+    line-height: 1.4;
+}
+
+/* Buttons */
+.popup-btn {
+    width: 100%;
+    padding: 13px 0;
+    margin-top: 18px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.cancel-btn {
+    border: 2px solid #1D4ED8;
+    color: #1D4ED8;
+    background: none;
+}
+
+.delete-btn {
+    background: #1D4ED8;
+    color: #ffffff;
+    border: none;
+}
+</style>
+
+<!-- Popup Structure -->
+<div class="popup-overlay" id="deletePopup">
+    <div class="popup-box">
+
+        <div class="popup-icon">
+            <i class="fas fa-trash"></i>
+        </div>
+
+        <div class="popup-title">Are you sure to delete<br>account?</div>
+
+        <div class="popup-sub">
+            We will confirm you via email and your<br>
+            badge is shown in your profile page
+        </div>
+
+        <button class="popup-btn cancel-btn" onclick="closePopup()">Cancel</button>
+        <button class="popup-btn delete-btn">Delete account</button>
+
+    </div>
+</div>
+
+<script>
+function closePopup() {
+    document.getElementById("deletePopup").style.display = "none";
+}
+</script>

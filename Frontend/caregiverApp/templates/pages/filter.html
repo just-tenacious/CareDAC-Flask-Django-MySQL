@@ -1,0 +1,253 @@
+{% extends "layout.html" %}
+{% set show_bottom_nav = false %}
+{% block page_class %}patient-booking-filter{% endblock %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+    /* ----------  page shell  ---------- */
+    .booking_filter_page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #f8f8f8;
+    }
+
+    /* desktop */
+    @media (min-width: 700px) {
+        .booking_filter_page {
+            margin: 0% 3%;
+        }
+    }
+
+    /* mobile */
+    @media (max-width: 699px) {
+        .booking_filter_page {
+            margin: 0 3%;
+        }
+    }
+
+    /* ----------  card  ---------- */
+    .filter-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+        padding: 20px;
+        flex: 1;
+    }
+
+    /* ----------  top bar  ---------- */
+    .top-bar {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .top-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    /* ----------  sections  ---------- */
+    .filter-section {
+        margin-bottom: 24px;
+    }
+
+    .filter-title {
+        font-size: 14px;
+        color: #666;
+        margin: 0 0 8px;
+    }
+
+    /* ----------  payrate  ---------- */
+    .payrate-text {
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .slider {
+        width: 100%;
+        -webkit-appearance: none;
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 3px;
+        outline: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        background: #007aff;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    /* ----------  child counter  ---------- */
+    .child-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .child-count {
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .child-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .circle-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid #ccc;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    /* ----------  date row  ---------- */
+    .date-row {
+        display: flex;
+        gap: 12px;
+    }
+
+    .date-box {
+        flex: 1;
+    }
+
+    .date-box label {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .date-input {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: #fff;
+    }
+
+    .date-input input {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 14px;
+    }
+
+    .date-input i {
+        margin-right: 8px;
+        color: #999;
+    }
+
+    /* ----------  action buttons  ---------- */
+    .filter-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 10px;
+    }
+
+    .clear-btn,
+    .apply-btn {
+        flex: 1;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+
+    .clear-btn {
+        background: #f2f2f2;
+        color: #333;
+    }
+
+    .apply-btn {
+        background: #007aff;
+        color: white;
+    }
+</style>
+
+<div class="booking_filter_page">
+    <div class="filter-card">
+        <!-- top bar -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <span onclick="history.back()">
+                    <svg width="22" height="22" fill="none" stroke="#000" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </span>
+                <span class="top-bar-title">&nbsp; Payment</span>
+            </div>
+        </div>
+
+        <!-- payrate -->
+        <div class="filter-section">
+            <h4 class="filter-title">Payrate</h4>
+            <div class="payrate-text">$15–$25 / hour</div>
+            <input type="range" min="15" max="25" value="20" class="slider">
+        </div>
+
+        <!-- number of child -->
+        <div class="filter-section">
+            <h4 class="filter-title">Number of Child</h4>
+            <div class="child-row">
+                <span class="child-count">1 Child</span>
+                <div class="child-buttons">
+                    <button class="circle-btn minus"><i class="fas fa-minus"></i></button>
+                    <button class="circle-btn plus"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- date range -->
+        <div class="filter-section">
+            <h4 class="filter-title">Date range</h4>
+            <div class="date-row">
+                <div class="date-box">
+                    <label>Start date</label>
+                    <div class="date-input">
+                        <i class="far fa-calendar"></i>
+                        <input type="date">
+                    </div>
+                </div>
+                <div class="date-box">
+                    <label>End date</label>
+                    <div class="date-input">
+                        <i class="far fa-calendar"></i>
+                        <input type="date">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- action buttons -->
+    <div class="filter-actions">
+        <button class="clear-btn">Clear</button>
+        <button class="apply-btn">Apply</button>
+    </div>
+</div>
+
+{% endblock %}

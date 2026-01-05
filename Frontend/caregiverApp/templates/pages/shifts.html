@@ -1,0 +1,174 @@
+{% extends "layout.html" %}
+
+{% block title %}My Shifts{% endblock %}
+
+{% block content %}
+<style>
+    /* General Styling */
+    .shifts-section {
+        margin-top: 20px;
+    }
+
+    .shift-request-list {
+        margin-top: 15px;
+    }
+
+    .shift-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+        background-color: #ffffff;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .shift-avatar img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 15px;
+    }
+
+    .shift-details {
+        flex-grow: 1;
+    }
+
+    .shift-name {
+        font-weight: bold;
+        font-size: 16px;
+        color: #333;
+    }
+
+    .shift-time, .shift-duration, .shift-rating {
+        font-size: 12px;
+        color: #888;
+    }
+
+    .shift-action {
+        margin-left: 15px;
+    }
+
+    .accept-btn {
+        background-color: #00cc00;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+    }
+
+    .accept-btn i {
+        margin-right: 6px;
+    }
+
+    .star-icon {
+        color: gold;
+        font-size: 14px;
+    }
+
+    /* Mobile View */
+    @media (max-width: 480px) {
+        .shift-item {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 12px 16px;
+        }
+
+        .shift-details {
+            margin-top: 8px;
+        }
+
+        .accept-btn {
+            margin-top: 10px;
+            width: 100%;
+        }
+    }
+
+    /* Desktop View */
+    @media (min-width: 481px) {
+        .shift-item {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        .shift-details {
+            margin-left: 15px;
+        }
+
+        .shift-action {
+            display: flex;
+            align-items: center;
+        }
+    }
+
+</style>
+
+<div class="container">
+    <div class="nav" style="display: flex; justify-content:space-between ; padding: 15px 0;">
+        <div class="">My Shift</div>
+        <i class="bi bi-check-circle"></i>
+    </div>
+    <div class="shifts-section">
+        <h3>Pending Shift Requests</h3>
+        <div class="shift-request-list">
+            {% for shift in pending_shifts %}
+            <a class="shift-item" href="{{ url_for('shift_request') }}">
+                <div class="shift-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/{{ shift.avatar_url }}" alt="{{ shift.name }}">
+                </div>
+                <div class="shift-details">
+                    <span class="shift-name">{{ shift.name }}</span>
+                    <span class="shift-time">{{ shift.time }}</span>
+                </div>
+                <div class="shift-action">
+                    <button class="accept-btn">
+                        <i class="bi bi-check-circle"></i> Accept
+                    </button>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <h3>Appointments</h3>
+        <div class="shift-request-list">
+            {% for appointment in appointments %}
+            <div class="shift-item">
+                <div class="shift-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/{{ appointment.avatar_url }}" alt="{{ appointment.name }}">
+                </div>
+                <div class="shift-details">
+                    <span class="shift-name">{{ appointment.name }}</span>
+                    <span class="shift-time">{{ appointment.time }}</span>
+                    <span class="shift-duration">{{ appointment.duration }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h3>Completed Appointments</h3>
+        <div class="shift-request-list" style="margin-bottom: 80px;">
+            {% for completed in completed_appointments %}
+            <div class="shift-item">
+                <div class="shift-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/{{ completed.avatar_url }}" alt="{{ completed.name }}">
+                </div>
+                <div class="shift-details">
+                    <span class="shift-name">{{ completed.name }}</span>
+                    <span class="shift-time">{{ completed.time }}</span>
+                    <span class="shift-rating">
+                        <i class="bi bi-star-fill star-icon"></i> {{ completed.rating }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

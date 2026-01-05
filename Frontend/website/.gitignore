@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Flask
+instance/
+.webassets-cache
+
+# Environment
+.env
+.env.local
+README.md
+StructureFlow.md
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+#templates
+pages/
+current-booking.html
+previous-booking.html
+

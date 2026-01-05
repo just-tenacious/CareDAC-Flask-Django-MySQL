@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+{% block title %}Company Guidelines{% endblock %}
+
+{% block content %}
+<style>
+/* ================= BASE ================= */
+body {
+    background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ================= CONTAINER ================= */
+.guidelines-container {
+    max-width: 1250px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: #fff;
+}
+
+/* ================= HEADER ================= */
+.guidelines-header {
+    background: #ffffff;
+    padding: 18px 16px 20px;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #111827;
+}
+
+.header-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+/* ================= CONTENT ================= */
+.guidelines-content {
+    padding: 24px 16px;
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ================= DESKTOP ================= */
+@media (min-width: 768px) {
+    .guidelines-container {
+        margin-top: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+}
+</style>
+
+<div class="guidelines-container">
+
+    <!-- Header -->
+    <div class="guidelines-header">
+        <div class="header-row">
+            <button class="back-btn" onclick="history.back()">&#8592;</button>
+            <div class="header-title">Company Guidelines</div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="guidelines-content">
+        <!-- You can add company guidelines text here -->
+        <p>
+            Welcome to our company guidelines page.  
+            Please ensure that all users follow the company rules, policies, and
+            professional standards while using our platform.
+        </p>
+
+        <p>
+            These guidelines are designed to maintain safety, trust, and quality
+            across all services provided.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

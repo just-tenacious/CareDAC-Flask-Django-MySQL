@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+
+{% block title %}Earnings{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ---------- GLOBAL ---------- */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #ffffff;
+      color: #000;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .top-bar {
+      height: 88px;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 20px 14px;
+      background: #fff;
+      font-weight: 600;
+  }
+  .top-bar__title {
+      font-size: 20px;
+  }
+
+  /* ---------- CONTENT WRAPPER ---------- */
+  .content {
+      padding: 20px 20px 0;          /* bottom padding removed – button is outside */
+      min-height: calc(100vh - 88px - 80px); /* viewport minus header minus button strip */
+      display: flex;
+      flex-direction: column;
+  }
+
+  /* ---------- CARD BLOCKS (MATCHES SCREENSHOT) ---------- */
+  .block {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+  }
+
+  /* ICON BOX */
+  .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: #fff4e6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      color: #ff7a00;
+      border: 1px solid #ffe2c7;
+  }
+
+  /* TEXT */
+  .block-title {
+      font-size: 14px;
+      color: #6d6d72;
+      margin-bottom: 4px;
+  }
+  .block-amount {
+      font-size: 22px;
+      font-weight: 700;
+  }
+
+  /* ---------- BUTTON STRIP (FIXED AT BOTTOM) ---------- */
+  .btn-strip {
+      position: fixed;
+      bottom: 50px;
+      left: 0;
+      right: 0;
+      background: #fff;
+      padding: 14px 20px 24px;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: center;
+  }
+  .btn-primary {
+      width: fit-content;
+      background: #0056d8;
+      border-radius: 28px;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      padding:12px 20px;
+      text-decoration: none;
+  }
+
+  /* ---------- BOTTOM NAV (UNCHANGED) ---------- */
+  .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 10px;
+      color: #8e8e93;
+      text-decoration: none;
+  }
+  .tab-item.active {
+      color: #007aff;
+  }
+  .tab-item span {
+      font-size: 22px;
+      margin-bottom: 3px;
+  }
+</style>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar__title">Earnings</div>
+</div>
+
+<!-- CONTENT (scrollable) -->
+<div class="content">
+    <!-- TOTAL AMOUNT -->
+    <div class="block">
+        <div class="icon-box">💳</div>
+        <div>
+            <div class="block-title">Total amount</div>
+            <div class="block-amount">$2000</div>
+        </div>
+    </div>
+
+    <!-- PAYMENT COMPLETED -->
+    <div class="block">
+        <div class="icon-box">⬇️</div>
+        <div>
+            <div class="block-title">Payment Completed</div>
+            <div class="block-amount">$800</div>
+        </div>
+    </div>
+
+    <!-- PAYMENT DUES -->
+    <div class="block">
+        <div class="icon-box">⬆️</div>
+        <div>
+            <div class="block-title">Payment Dues</div>
+            <div class="block-amount">$1200</div>
+        </div>
+    </div>
+</div>
+
+<!-- BUTTON FIXED AT BOTTOM -->
+<div class="btn-strip">
+    <a class="btn-primary" href="{{ url_for('All_Transaction') }}" >Go to transactions</a>
+</div>
+
+{% endblock %}

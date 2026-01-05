@@ -1,0 +1,450 @@
+{% extends "layout.html" %}
+{% block title %}Add payment details{% endblock %}
+{% set show_bottom_nav=false %}
+{% block content %}
+<style>
+/* ================= BASE ================= */
+body {
+    background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ================= PAGE ================= */
+.payment-page {
+    max-width: 1250px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ================= HEADER ================= */
+.payment-header {
+    padding: 18px 16px 20px;
+    background: #fff;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.header-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* ================= FORM ================= */
+.payment-content {
+    padding: 20px 16px;
+    flex: 1;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-label {
+    font-size: 13px;
+    color: #374151;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 12px;
+    transition: border-color 0.2s ease;
+}
+
+.input-box:focus-within {
+    border-color: #0a4fb3;
+}
+
+.input-box.error {
+    border-color: #dc2626;
+}
+
+.input-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 14px;
+}
+
+.icon {
+    font-size: 16px;
+    color: #6b7280;
+}
+
+.error-text {
+    font-size: 12px;
+    color: #dc2626;
+    margin-top: 4px;
+    display: none;
+}
+
+.error-text.show {
+    display: block;
+}
+
+/* ================= ROW ================= */
+.row {
+    display: flex;
+    gap: 12px;
+}
+
+/* ================= TOGGLE ================= */
+.toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+}
+
+.toggle-label {
+    font-size: 14px;
+    color: #374151;
+}
+
+.toggle {
+    width: 44px;
+    height: 24px;
+    background: #d1d5db;
+    border-radius: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.toggle.active {
+    background: #0a4fb3;
+}
+
+.toggle::after {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.3s ease;
+}
+
+.toggle.active::after {
+    transform: translateX(20px);
+}
+
+/* ================= FOOTER ================= */
+.payment-footer {
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    background: #fff;
+}
+
+.cancel-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 28px;
+    border: 1.5px solid #0a4fb3;
+    background: #fff;
+    color: #0a4fb3;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.save-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 28px;
+    border: none;
+    background: #0a4fb3;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.save-btn .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ================= TOAST ================= */
+.toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1f2937;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.toast.success { background: #059669; }
+.toast.error { background: #dc2626; }
+
+/* ================= DESKTOP ================= */
+@media (min-width: 768px) {
+    .payment-page {
+        margin-top: 40px;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+    }
+}
+</style>
+
+<div class="payment-page">
+
+    <!-- Header -->
+    <div class="payment-header">
+        <div class="header-row">
+            <button class="back-btn" onclick="history.back()">&#8592;</button>
+            <div class="header-title">Add payment details</div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="payment-content">
+
+        <div class="form-group">
+            <label class="form-label">Name on card</label>
+            <div class="input-box" id="nameBox">
+                <span class="icon">👤</span>
+                <input type="text" id="cardName" placeholder="Enter name on card">
+            </div>
+            <div class="error-text" id="nameError">Please enter name on card</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Card Number</label>
+            <div class="input-box" id="cardNumberBox">
+                <span class="icon">💳</span>
+                <input type="text" id="cardNumber" placeholder="1234-1234-1234-1234" maxlength="19">
+            </div>
+            <div class="error-text" id="cardNumberError">Please enter valid card number</div>
+        </div>
+
+        <div class="row">
+            <div class="form-group" style="flex:1;">
+                <label class="form-label">Expiry date</label>
+                <div class="input-box" id="expiryBox">
+                    <span class="icon">📅</span>
+                    <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5">
+                </div>
+                <div class="error-text" id="expiryError">Invalid expiry</div>
+            </div>
+
+            <div class="form-group" style="flex:1;">
+                <label class="form-label">CVV</label>
+                <div class="input-box" id="cvvBox">
+                    <input type="password" id="cvv" placeholder="XXX" maxlength="3">
+                </div>
+                <div class="error-text" id="cvvError">Invalid CVV</div>
+            </div>
+        </div>
+
+        <div class="toggle-row">
+            <span class="toggle-label">Set as primary card</span>
+            <div class="toggle" id="primaryToggle" onclick="togglePrimary()"></div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="payment-footer">
+        <button class="cancel-btn" onclick="history.back()">Cancel</button>
+        <button class="save-btn" id="saveBtn" onclick="submitForm()">Save</button>
+    </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let isPrimary = false;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupCardNumberFormatting();
+    setupExpiryFormatting();
+    setupCVVFormatting();
+});
+
+function togglePrimary() {
+    isPrimary = !isPrimary;
+    document.getElementById('primaryToggle').classList.toggle('active', isPrimary);
+}
+
+function setupCardNumberFormatting() {
+    const input = document.getElementById('cardNumber');
+    input.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '').substring(0, 16);
+        let formatted = '';
+        for (let i = 0; i < value.length; i++) {
+            if (i > 0 && i % 4 === 0) formatted += '-';
+            formatted += value[i];
+        }
+        e.target.value = formatted;
+        clearError('cardNumberBox', 'cardNumberError');
+    });
+}
+
+function setupExpiryFormatting() {
+    const input = document.getElementById('expiryDate');
+    input.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '').substring(0, 4);
+        if (value.length >= 2) {
+            value = value.substring(0, 2) + '/' + value.substring(2);
+        }
+        e.target.value = value;
+        clearError('expiryBox', 'expiryError');
+    });
+}
+
+function setupCVVFormatting() {
+    const input = document.getElementById('cvv');
+    input.addEventListener('input', function(e) {
+        e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
+        clearError('cvvBox', 'cvvError');
+    });
+}
+
+function validateForm() {
+    let isValid = true;
+    
+    const cardName = document.getElementById('cardName').value.trim();
+    if (!cardName) {
+        showError('nameBox', 'nameError');
+        isValid = false;
+    }
+    
+    const cardNumber = document.getElementById('cardNumber').value.replace(/-/g, '');
+    if (!cardNumber || cardNumber.length < 13) {
+        showError('cardNumberBox', 'cardNumberError');
+        isValid = false;
+    }
+    
+    const expiry = document.getElementById('expiryDate').value;
+    if (!expiry || expiry.length !== 5) {
+        showError('expiryBox', 'expiryError');
+        isValid = false;
+    }
+    
+    const cvv = document.getElementById('cvv').value;
+    if (!cvv || cvv.length !== 3) {
+        showError('cvvBox', 'cvvError');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function showError(boxId, errorId) {
+    document.getElementById(boxId).classList.add('error');
+    document.getElementById(errorId).classList.add('show');
+}
+
+function clearError(boxId, errorId) {
+    document.getElementById(boxId).classList.remove('error');
+    document.getElementById(errorId).classList.remove('show');
+}
+
+function submitForm() {
+    if (!validateForm()) {
+        showToast('Please fix errors', 'error');
+        return;
+    }
+    
+    const saveBtn = document.getElementById('saveBtn');
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<div class="spinner"></div> Saving...';
+    
+    const payload = {
+        card_name: document.getElementById('cardName').value.trim(),
+        card_number: document.getElementById('cardNumber').value.replace(/-/g, ''),
+        expiry_date: document.getElementById('expiryDate').value,
+        cvv: document.getElementById('cvv').value,
+        set_primary: isPrimary
+    };
+    
+    fetch('/api/add-payment-method', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Payment method added!', 'success');
+            setTimeout(() => {
+                window.location.href = '/bank-account-details';
+            }, 1500);
+        } else {
+            showToast(data.message || 'Failed to save', 'error');
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = 'Save';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Network error', 'error');
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = 'Save';
+    });
+}
+
+function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+{% endblock %}

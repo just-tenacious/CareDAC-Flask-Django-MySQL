@@ -1,0 +1,206 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+
+/* ===== GENERAL ===== */
+body {
+    font-family: Inter, sans-serif;
+}
+
+/* ===== MAIN WRAPPER ===== */
+.form-container {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 22px 20px 160px;
+}
+
+/* Desktop → center + slightly wider */
+@media (min-width: 900px) {
+    .form-container {
+        max-width: 520px;
+        padding-top: 40px;
+    }
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.top-bar h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* ===== LABEL ===== */
+.label-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+/* ===== INPUT ===== */
+.input-box {
+    border: 1px solid #cfd4dd;
+    border-radius: 14px;
+    padding: 14px 15px;
+    font-size: 16px;
+    width: 100%;               /* FIXED */
+    box-sizing: border-box;    /* FIXED */
+    margin-bottom: 22px;
+    outline: none;
+}
+
+/* Row for expiry + CVV */
+.row-flex {
+    display: flex;
+    gap: 14px;
+}
+
+.row-flex > div {
+    flex: 1;
+    padding: 0; /* FIXED: removed side padding pushing inputs out */
+}
+
+/* ===== TOGGLE ===== */
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e6e6e6;
+    margin-top: 10px;
+}
+
+.switch {
+    position: relative;
+    width: 52px;
+    height: 28px;
+}
+.switch input { display: none; }
+
+.slider {
+    position: absolute;
+    inset: 0;
+    background: #cfd4dd;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.slider:before {
+    content: "";
+    position: absolute;
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: .3s;
+}
+
+input:checked + .slider {
+    background: #0055d8;
+}
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+/* ===== FIXED BOTTOM BUTTONS ===== */
+.bottom-fixed-bar {
+    position: fixed;
+    bottom: 60px;
+    left: 0;
+    width: 90%;
+    padding: 18px 22px calc(env(safe-area-inset-bottom) + 22px);
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+@media (min-width: 900px) {
+    .bottom-fixed-bar {
+        justify-content: center;
+    }
+    .delete-btn, .save-btn {
+        max-width: 230px;
+    }
+}
+
+/* Buttons */
+.delete-btn {
+    flex: 1;
+    border: 2px solid #ff7a32;
+    background: #fff;
+    color: #ff7a32;
+    padding: 14px 0;
+    border-radius: 32px;
+    font-size: 16px;
+}
+
+.save-btn {
+    flex: 1;
+    background: #0047c3;
+    color: #fff;
+    border: none;
+    padding: 14px 0;
+    border-radius: 32px;
+    font-size: 16px;
+}
+
+</style>
+
+
+<div class="form-container">
+
+    <div class="top-bar">
+        <a style="font-size:20px; cursor:pointer;" href="{{url_for('payment')}}">&#8592;</a>
+        <h3>Edit payment details</h3>
+    </div>
+
+    <div>
+
+        <div class="label-title">Name on card</div>
+        <input class="input-box" placeholder="Parth Patel">
+
+        <div class="label-title">Card Number</div>
+        <input class="input-box" placeholder="1234-1234-1234-1234">
+
+        <div class="row-flex">
+            <div>
+                <div class="label-title">Expiry date</div>
+                <input class="input-box" placeholder="23/25">
+            </div>
+            <div>
+                <div class="label-title">CVV</div>
+                <input class="input-box" placeholder="XXX">
+            </div>
+        </div>
+
+        <div class="toggle-row">
+            <div class="label-title">Set as primary card</div>
+
+            <label class="switch">
+                <input type="checkbox" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="bottom-fixed-bar">
+    <button class="delete-btn">Delete</button>
+    <button class="save-btn">Save</button>
+</div>
+
+{% endblock %}
