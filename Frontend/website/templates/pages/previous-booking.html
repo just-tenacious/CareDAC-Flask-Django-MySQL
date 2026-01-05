@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}Caregiver appointment info - Paula Mora{% endblock %}
+
+{% block extra_css %}
+<style>
+  body {
+    background-color: #f9fafb;
+  }
+
+  .section-box {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Header Layout */
+  .profile-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .profile-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .profile-info img {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+
+  .rating i {
+    color: #fbbf24;
+  }
+
+  .payment-box {
+    display: flex;
+    justify-content:center;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .payment-card {
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    width: 130px;
+  }
+
+  /* Booking section */
+  .booking-details {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .booking-card {
+    flex: 1 1 calc(16.66% - 1rem);
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0.9rem 0.5rem;
+    min-width: 130px;
+  }
+
+  /* Content sections */
+  .note-box {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1rem;
+    background: #fff;
+    margin-bottom: 1rem;
+  }
+
+  .review-stars i {
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: #d1d5db;
+  }
+
+  .review-stars i.active {
+    color: #fbbf24;
+  }
+
+  @media (max-width: 768px) {
+    .booking-card {
+      flex: 1 1 45%;
+    }
+    .profile-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .payment-box {
+      width: 100%;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .booking-card {
+      flex: 1 1 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-4 my-md-5" style="max-width: 950px;">
+
+  <!-- Header -->
+  <div class="section-box">
+    <div class="profile-header">
+      <!-- Left Profile Info -->
+      <div class="profile-info">
+        <img src="https://i.pravatar.cc/150?img=5" alt="Paula Mora">
+        <div>
+          <p class="text-uppercase small mb-1 text-muted fw-semibold">Part-Time</p>
+          <h5 class="mb-1 fw-bold">Paula Mora</h5>
+          <div class="rating mb-1">
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            <i class="bi bi-star"></i>
+          </div>
+          <div class="text-success small fw-semibold d-flex align-items-center gap-1">
+            <i class="bi bi-shield-check"></i> Background check done
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Buttons -->
+      <div class="payment-box">
+        <a href="/book-patient?rebook={{ booking.id or 1 }}" >
+          <button class="btn btn-primary rounded-pill px-4 fw-semibold">Rebook</button>
+          </a>
+        <div class="payment-card">
+          <h6 class="mb-1 fw-bold ">Payment</h6>
+          <small class="text-muted d-block">$4,584.43</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Info -->
+    <div class="booking-details mt-4">
+      <div class="booking-card">
+        <small class="text-muted d-block">Booking Date</small>
+        <strong>Oct 17, 2023</strong>
+      </div>
+      <div class="booking-card">
+        <small class="text-muted d-block">Booking Time</small>
+        <strong>1:55 am</strong>
+      </div>
+      <div class="booking-card">
+        <small class="text-muted d-block">Booked For</small>
+        <strong>Stephanie Sharkey</strong>
+      </div>
+      <div class="booking-card">
+        <small class="text-muted d-block">Age</small>
+        <strong>3 Yrs</strong>
+      </div>
+      <div class="booking-card">
+        <small class="text-muted d-block">Gender</small>
+        <strong>Male</strong>
+      </div>
+      <div class="booking-card">
+        <small class="text-muted d-block">Amount</small>
+        <strong class="text-warning">$59/hr</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Paula -->
+  <div class="section-box">
+    <h6 class="fw-bold mb-3">About Paula</h6>
+    <p><strong>Hourly rate:</strong> $30–40 &nbsp;&nbsp; <strong>Years exp.:</strong> 5</p>
+    <p class="text-muted mb-0">
+      I am a 22-year-old graduate student pursuing my Master's in Social Work. I have 5 years of experience caring for children from newborn to 7 years. 
+      I am an animal lover, so pets are no problem! I have my own vehicle and am willing to drive children if necessary. 
+      I am more than happy to help with housework while watching your children! 
+      I am a non-smoker and have received my COVID-19 vaccine!
+    </p>
+  </div>
+
+  <!-- Connect Paula -->
+  <div class="section-box">
+    <h6 class="fw-bold mb-3">Connect Paula</h6>
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-calendar3 text-primary"></i>
+        <span>Next Availability Dates <strong>Jan 24th to 9th Feb</strong></span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-clock text-primary"></i>
+        <span>Time <strong>9:00 AM to 5:00 PM</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="section-box">
+    <h6 class="fw-bold mb-3">Notes from Paula</h6>
+    {% for i in range(4) %}
+    <div class="note-box">
+      <div class="small text-muted mb-1">Date <strong>Nov 1, 2023 3:10 pm</strong></div>
+      <p class="mb-0 text-secondary small">
+        Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie,
+        nec tincidunt ex ullamcorper. Quisque ultrices lobortis elit sed euismod.
+      </p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Review -->
+  <div class="section-box">
+    <h6 class="fw-bold mb-3">Give review to Paula</h6>
+    <div class="review-stars mb-3">
+      <i class="bi bi-star" data-value="1"></i>
+      <i class="bi bi-star" data-value="2"></i>
+      <i class="bi bi-star" data-value="3"></i>
+      <i class="bi bi-star" data-value="4"></i>
+      <i class="bi bi-star" data-value="5"></i>
+    </div>
+    <form method="POST">
+      <div class="mb-3">
+        <textarea class="form-control" rows="3" placeholder="Enter review..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Star rating logic
+  document.querySelectorAll('.review-stars i').forEach((star, idx, stars) => {
+    star.addEventListener('click', () => {
+      stars.forEach((s, i) => s.classList.toggle('active', i <= idx));
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,423 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Details - {{ booking.caregiver_name or 'Paula Mora' }} - {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ==================== MINIMAL CUSTOM STYLES ==================== */
+  body {
+    background-color: #f9fafb;
+  }
+
+  .profile-img {
+    width: 90px;
+    height: 90px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #fc9255;
+  }
+
+  .badge-check {
+    font-size: 0.9rem;
+    color: #28a745;
+  }
+
+  .booking-info-card {
+    text-align: center;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0.9rem 0.5rem;
+    background: #fff;
+  }
+
+  .note-box {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1rem;
+    background: #fff;
+    margin-bottom: 1rem;
+  }
+
+  .review-stars i {
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: #d1d5db;
+    transition: all 0.2s;
+  }
+
+  .review-stars i.active,
+  .review-stars i:hover {
+    color: #fbbf24;
+  }
+
+  .payment-card {
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    min-width: 130px;
+  }
+
+  @media (max-width: 768px) {
+    .profile-img {
+      width: 70px;
+      height: 70px;
+    }
+
+    .booking-info-card {
+      padding: 0.75rem 0.4rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5" style="max-width: 950px;">
+
+  <!-- Back Button -->
+  <div class="mb-4">
+    <a href="/appointment" class="btn btn-outline-secondary btn-sm rounded-pill">
+      <i class="bi bi-arrow-left me-2"></i>Back to Appointments
+    </a>
+  </div>
+
+  <!-- ==================== PROFILE HEADER ==================== -->
+  <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-4">
+      <div class="row g-3 align-items-center">
+        
+        <!-- Left: Profile Info -->
+        <div class="col-md-7">
+          <div class="d-flex align-items-center gap-3">
+            <img 
+              src="{{ booking.caregiver_image or 'https://i.pravatar.cc/150?img=5' }}" 
+              alt="{{ booking.caregiver_name or 'Paula Mora' }}"
+              class="profile-img"
+            />
+            <div>
+              <p class="text-uppercase small mb-1 text-muted fw-semibold">
+                {{ booking.caregiver_role or 'Part-Time' }}
+              </p>
+              <h5 class="mb-1 fw-bold">{{ booking.caregiver_name or 'Paula Mora' }}</h5>
+              
+              <!-- Rating -->
+              <div class="d-flex align-items-center mb-1">
+                <div class="text-warning me-2">
+                  {% set rating = booking.rating|default(5)|int %}
+                  {% for i in range(5) %}
+                    <i class="bi bi-star{{ '-fill' if i < rating else '' }}"></i>
+                  {% endfor %}
+                </div>
+                <span class="small">({{ booking.rating or 5 }})</span>
+              </div>
+              
+              <!-- Verification Badge -->
+              <div class="badge-check d-flex align-items-center gap-1">
+                <i class="bi bi-shield-check"></i> 
+                Background check done
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Action Buttons -->
+        <div class="col-md-5">
+          <div class="d-flex gap-2 justify-content-md-end flex-wrap align-items-center">
+            
+            {% if booking.status == 'active' %}
+              <!-- CURRENT BOOKING: Show Call + Make Payment -->
+              <button class="btn btn-outline-primary rounded-pill px-4" onclick="handleCall()">
+                <!--<i class="bi bi-telephone-fill me-2"></i>-->
+                Call
+              </button>
+              <a href="/payments" class="btn btn-primary rounded-pill px-4">
+               <!-- <i class="bi bi-credit-card me-2"></i>-->
+                Make Payment
+              </a>
+            {% else %}
+              <!-- PREVIOUS BOOKING: Show Rebook + Payment Info -->
+              <a href="/book-patient?rebook={{ booking.id or 1 }}" class="btn btn-primary rounded-pill px-4">
+                <!--<i class="bi bi-arrow-repeat me-2"></i>-->
+                Rebook
+              </a>
+              <div class="payment-card">
+                <small class="text-muted d-block">Payment</small>
+                <h6 class="mb-0 fw-bold">{{ booking.total_payment or '$4,584.43' }}</h6>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOOKING DETAILS GRID ==================== -->
+  <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="booking-info-card">
+            <small class="text-muted d-block mb-1">Booking Date</small>
+            <strong class="small">{{ booking.booking_date or 'Oct 17, 2023' }}</strong>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="booking-info-card">
+            <small class="text-muted d-block mb-1">Booking Time</small>
+            <strong class="small">{{ booking.booking_time or '1:55 AM' }}</strong>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="booking-info-card">
+            <small class="text-muted d-block mb-1">Booked For</small>
+            <strong class="small">{{ booking.patient_name or 'Stephanie' }}</strong>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="booking-info-card">
+            <small class="text-muted d-block mb-1">Age</small>
+            <strong class="small">{{ booking.patient_age or '3 Yrs' }}</strong>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="booking-info-card">
+            <small class="text-muted d-block mb-1">Gender</small>
+            <strong class="small">{{ booking.patient_gender or 'Male' }}</strong>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="booking-info-card">
+            <small class="text-muted d-block mb-1">Amount</small>
+            <strong class="small text-warning">{{ booking.hourly_rate or '$59/hr' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ABOUT SECTION ==================== -->
+  <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-3">About {{ booking.caregiver_name.split(' ')[0] if booking.caregiver_name else 'Paula' }}</h6>
+      
+      <div class="d-flex flex-wrap gap-3 mb-3 small">
+        <span class="text-muted">
+          <strong>Hourly rate:</strong> {{ booking.hourly_rate or '$30–40/hr' }}
+        </span>
+        <span class="text-muted">
+          <strong>Years exp.:</strong> {{ booking.experience or '5' }}
+        </span>
+        {% if booking.language %}
+        <span class="text-muted">
+          <strong>Language:</strong> {{ booking.language }}
+        </span>
+        {% endif %}
+      </div>
+
+      <p class="text-muted mb-0" style="line-height: 1.8;">
+        {{ booking.description or "I am a 22-year-old graduate student pursuing my Master's in Social Work. I have 5 years of experience caring for children from newborn to 7 years. I am an animal lover, so pets are no problem! I have my own vehicle and am willing to drive children if necessary." }}
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== CONNECT SECTION ==================== -->
+  <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-3">Connect {{ booking.caregiver_name.split(' ')[0] if booking.caregiver_name else 'Paula' }}</h6>
+      
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-calendar3 text-primary fs-5"></i>
+            <span class="small">Next Availability: <strong>Jan 24th – Feb 9th</strong></span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-clock text-primary fs-5"></i>
+            <span class="small">Time: <strong>9:00 AM – 5:00 PM</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NOTES SECTION ==================== -->
+  <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-3">Notes from {{ booking.caregiver_name.split(' ')[0] if booking.caregiver_name else 'Paula' }}</h6>
+      
+      {% if booking.notes and booking.notes|length > 0 %}
+        {% for note in booking.notes %}
+        <div class="note-box">
+          <small class="text-muted d-block mb-2">
+            <i class="bi bi-calendar3 me-1"></i>
+            Date: <strong>{{ note.date or 'Nov 1, 2023 3:10 PM' }}</strong>
+          </small>
+          <p class="mb-0 text-secondary small">
+            {{ note.content or 'No content available' }}
+          </p>
+        </div>
+        {% endfor %}
+      {% else %}
+        <!-- Default Notes -->
+        {% for i in range(3) %}
+        <div class="note-box">
+          <small class="text-muted d-block mb-2">
+            <i class="bi bi-calendar3 me-1"></i>
+            Date: <strong>Nov {{ i + 1 }}, 2023 3:10 PM</strong>
+          </small>
+          <p class="mb-0 text-secondary small">
+            Donec dictum tristique porta. Etiam convallis lorem lobortis nulla molestie, nec tincidunt ex ullamcorper. Quisque ultrices lobortis elit sed euismod.
+          </p>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ==================== LOCATION MAP (Optional) ==================== -->
+  {% if booking.show_map|default(false) %}
+  <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-3">Location of {{ booking.caregiver_name.split(' ')[0] if booking.caregiver_name else 'Paula' }}</h6>
+      <div class="ratio ratio-16x9" style="border-radius: 10px; overflow: hidden;">
+        <iframe 
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.9036458129915!2d90.3913220748965!3d23.750861488752857!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755bf59618cf7d1%3A0x43e3c6f6829b03f!2sUniversity%20of%20Dhaka!5e0!3m2!1sen!2sbd!4v1698848000000"
+          style="border:0;" 
+          allowfullscreen="" 
+          loading="lazy">
+        </iframe>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ==================== REVIEW SECTION ==================== -->
+  <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-3">Give review to {{ booking.caregiver_name.split(' ')[0] if booking.caregiver_name else 'Paula' }}</h6>
+      
+      <form id="reviewForm" method="POST">
+        <!-- Star Rating -->
+        <div class="mb-3">
+          <div class="review-stars" id="starRating">
+            <i class="bi bi-star" data-value="1"></i>
+            <i class="bi bi-star" data-value="2"></i>
+            <i class="bi bi-star" data-value="3"></i>
+            <i class="bi bi-star" data-value="4"></i>
+            <i class="bi bi-star" data-value="5"></i>
+          </div>
+          <input type="hidden" name="rating" id="ratingValue" value="0" required>
+        </div>
+
+        <!-- Review Text -->
+        <div class="mb-3">
+          <textarea 
+            class="form-control" 
+            name="review"
+            rows="3" 
+            placeholder="Share your experience with this caregiver..."
+            required
+          ></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary rounded-pill px-4">
+          <!--<i class="bi bi-send me-2"></i>-->
+          Submit
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ==================== STAR RATING LOGIC ====================
+  const stars = document.querySelectorAll('.review-stars i');
+  const ratingInput = document.getElementById('ratingValue');
+  let selectedRating = 0;
+
+  stars.forEach((star, idx) => {
+    // Click to select
+    star.addEventListener('click', () => {
+      selectedRating = idx + 1;
+      ratingInput.value = selectedRating;
+      updateStars(selectedRating);
+    });
+
+    // Hover preview
+    star.addEventListener('mouseenter', () => {
+      updateStars(idx + 1);
+    });
+  });
+
+  // Reset to selected on mouse leave
+  document.getElementById('starRating').addEventListener('mouseleave', () => {
+    updateStars(selectedRating);
+  });
+
+  function updateStars(count) {
+    stars.forEach((star, idx) => {
+      if (idx < count) {
+        star.classList.remove('bi-star');
+        star.classList.add('bi-star-fill', 'active');
+      } else {
+        star.classList.remove('bi-star-fill', 'active');
+        star.classList.add('bi-star');
+      }
+    });
+  }
+
+  // ==================== FORM SUBMISSION ====================
+  document.getElementById('reviewForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const rating = ratingInput.value;
+    const review = this.querySelector('textarea').value;
+
+    if (rating === '0') {
+      alert('Please select a star rating');
+      return;
+    }
+
+    console.log('Review submitted:', { rating, review });
+
+    // BACKEND INTEGRATION:
+    // fetch('/api/reviews', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify({
+    //     booking_id: {{ booking.id or 1 }},
+    //     rating: rating,
+    //     review: review
+    //   })
+    // })
+    // .then(response => response.json())
+    // .then(data => {
+    //   if (data.success) {
+    //     alert('Review submitted successfully!');
+    //     window.location.reload();
+    //   }
+    // });
+
+    // For demo:
+    alert(`Thank you for your ${rating}-star review!`);
+    this.reset();
+    selectedRating = 0;
+    updateStars(0);
+  });
+
+  // ==================== CALL HANDLER ====================
+  function handleCall() {
+    // In production: window.location.href = 'tel:+1234567890';
+    if (confirm('Would you like to call this caregiver?')) {
+      alert('Calling...\n\nIn production, this will initiate a phone call.');
+    }
+  }
+</script>
+{% endblock %}

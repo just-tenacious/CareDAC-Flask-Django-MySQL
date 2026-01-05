@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+  
+  .card {
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: none;
+    background: #fff;
+  }
+  
+  .profile-img {
+    width: 90px;
+    height: 90px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  
+  .section-card {
+    border-radius: 12px;
+    border: 1px solid #eee;
+    background-color: #fff;
+    padding: 20px;
+    height: 100%;
+  }
+  
+  .section-card h6 {
+    font-weight: 600;
+    color: #1e1e1e;
+  }
+  
+  .section-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .section-card ul li {
+    padding-left: 1em;
+    position: relative;
+    margin-bottom: 0.5rem;
+  }
+  
+  .section-card ul li::before {
+    content: "•";
+    color: #0d6efd;
+    font-weight: bold;
+    position: absolute;
+    left: 0;
+  }
+  
+  .text-green {
+    color: #28a745;
+  }
+  
+  .badge-primary {
+    background-color: #0d6efd;
+  }
+  
+  .btn-edit-profile {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  
+  .user-info-wrapper {
+    min-width: 0;
+    flex: 1;
+  }
+  
+  .info-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+  
+  .info-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  
+  @media (max-width: 768px) {
+    .profile-container {
+      padding: 1rem 0.75rem;
+    }
+    
+    .profile-img {
+      width: 70px;
+      height: 70px;
+    }
+    
+    .info-grid {
+      font-size: 0.85rem;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .profile-header-content {
+      flex-direction: column;
+      align-items: flex-start !important;
+    }
+    
+    .btn-edit-profile {
+      margin-top: 1rem;
+      width: 100%;
+    }
+    
+    .info-item {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+  <!-- Profile Header -->
+  <div class="card p-4 mb-4">
+    <div class="d-flex align-items-center justify-content-between gap-3 profile-header-content">
+      <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
+        <img src="https://i.pravatar.cc/180?img=47" alt="Profile" class="profile-img">
+        <div class="user-info-wrapper">
+          <h5 class="mb-1 fw-semibold">
+            {{ user.full_name }} 
+            <i class="bi bi-gender-{{ 'female' if user.gender == 'Female' else 'male' }} ms-1 text-muted"></i>
+          </h5>
+          <p class="text-muted mb-2 small">{{ user.email }}</p>
+          <div class="info-grid text-muted">
+            <div class="info-item">
+              <i class="bi bi-telephone"></i>
+              <span>{{ user.mobile }}</span>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-calendar-date"></i>
+              <span>DOB: <strong>{{ user.dob }}</strong></span>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-person-exclamation"></i>
+              <span>Emergency: +91 987654322</span>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-geo-alt"></i>
+              <strong>{{ user.address_line1 }}, {{ user.city }}, {{ user.state }}, {{ user.country }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-primary px-4 btn-edit-profile">
+        Edit Profile
+      </a>
+    </div>
+  </div>
+
+  <!-- Info Sections -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0">My Condition</h6>
+          <a href="{{ url_for('edit_condition') }}" class="text-primary small text-decoration-none">Edit</a>
+        </div>
+        <p class="text-green mb-1">
+          <i class="bi bi-check-circle-fill me-2"></i>Improvement of Health Fitness
+        </p>
+        <p class="text-green mb-0">
+          <i class="bi bi-check-circle-fill me-2"></i>Covid 19 recovery
+        </p>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0">Special Needs</h6>
+          <a href="{{ url_for('special_needs') }}" class="text-primary small text-decoration-none">Edit</a>
+        </div>
+        <ul>
+          <li>Bathing</li>
+          <li>Walk on morning</li>
+          <li>Personal care</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0">Services I need</h6>
+          <a href="{{ url_for('services') }}" class="text-primary small text-decoration-none">Edit</a>
+        </div>
+        <ul>
+          <li>Personals care</li>
+          <li>Domestic Assistance</li>
+          <li>Out and About Transport</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Family Members & Payment -->
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">Family Member Details</h6>
+          <a href="{{ url_for('add_family_member') }}" class="text-primary small text-decoration-none">Add new member</a>
+        </div>
+
+        <div class="card border p-3 mb-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">OR</div>
+              <div>
+                <strong>Olivia Rhye</strong>
+                <p class="mb-0 text-muted small">21 years</p>
+              </div>
+            </div>
+            <small class="text-muted"><i class="bi bi-gender-male"></i> Male</small>
+          </div>
+        </div>
+
+        <div class="card border p-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">OR</div>
+              <div>
+                <strong>Olivia Rhye</strong>
+                <p class="mb-0 text-muted small">21 years</p>
+              </div>
+            </div>
+            <small class="text-muted"><i class="bi bi-gender-female"></i> Female</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">Payment details</h6>
+          <a href="{{ url_for('add_payment') }}" class="text-primary small text-decoration-none">Add new</a>
+        </div>
+
+        <div class="card border p-3 mb-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                <i class="bi bi-credit-card-2-front text-primary"></i>
+              </div>
+              <div>
+                <strong>Samarth Patel</strong>
+                <p class="mb-0 text-muted small">1234-XXXX-XXXX-1234</p>
+              </div>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-light text-primary border border-primary small">Primary</span><br>
+              <small class="text-muted">12/25</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border p-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                <i class="bi bi-credit-card-2-front text-primary"></i>
+              </div>
+              <div>
+                <strong>Samarth Patel</strong>
+                <p class="mb-0 text-muted small">1234-XXXX-XXXX-1234</p>
+              </div>
+            </div>
+            <small class="text-muted">12/25</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

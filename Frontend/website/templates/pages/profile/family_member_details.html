@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Family Member Details - {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .details-container {
+    max-width: 800px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+  }
+
+  .details-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 2rem;
+    border: none;
+  }
+
+  .detail-box {
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    background: #fafafa;
+    margin-bottom: 1rem;
+  }
+
+  .detail-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .detail-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #0d1b2a;
+  }
+
+  .member-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0d6efd 0%, #0047b3 100%);
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+  }
+
+  .btn-outline-orange {
+    color: #ff7a00;
+    border: 2px solid #ff7a00;
+    border-radius: 50px;
+    font-weight: 600;
+    padding: 0.6rem 2rem;
+    transition: all 0.3s;
+  }
+  
+  .btn-outline-orange:hover {
+    background: #ff7a00;
+    color: #fff;
+    border-color: #ff7a00;
+  }
+
+  .btn-blue {
+    background: #0047b3;
+    color: white;
+    border-radius: 50px;
+    font-weight: 600;
+    padding: 0.6rem 2rem;
+    border: none;
+  }
+  
+  .btn-blue:hover {
+    background: #003a99;
+    color: white;
+  }
+
+  .back-link {
+    color: #6c757d;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    transition: color 0.2s;
+  }
+
+  .back-link:hover {
+    color: #0d6efd;
+  }
+
+  @media (max-width: 768px) {
+    .details-container {
+      margin: 2rem auto;
+    }
+    
+    .details-card {
+      padding: 1.5rem;
+    }
+
+    .btn-outline-orange,
+    .btn-blue {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    .action-buttons {
+      flex-direction: column-reverse !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="details-container">
+  <div class="details-card">
+    <!-- Header with Close Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <a href="{{ url_for('profile') }}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Back to Profile
+      </a>
+      <a href="{{ url_for('profile') }}" class="text-dark fs-5" title="Close">
+        <i class="bi bi-x-lg"></i>
+      </a>
+    </div>
+
+    <!-- Title -->
+    <h4 class="fw-bold mb-4 text-center">Family Member Details</h4>
+
+    <!-- Member Avatar -->
+    <div class="member-avatar">
+      {{ member.initials if member.initials else member.name[:2].upper() }}
+    </div>
+
+    <!-- Member Details -->
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="detail-box">
+          <div class="detail-label">Full Name</div>
+          <div class="detail-value">{{ member.name }}</div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="detail-box">
+          <div class="detail-label">Age</div>
+          <div class="detail-value">{{ member.age }} Years</div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="detail-box">
+          <div class="detail-label">Gender</div>
+          <div class="detail-value">
+            <i class="bi bi-gender-{{ 'female' if member.gender == 'Female' else 'male' }} me-2"></i>
+            {{ member.gender }}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="detail-box">
+          <div class="detail-label">Date of Birth</div>
+          <div class="detail-value">{{ member.dob if member.dob else 'Not provided' }}</div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="detail-box">
+          <div class="detail-label">Relationship</div>
+          <div class="detail-value">{{ member.relationship if member.relationship else 'Family Member' }}</div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="detail-box">
+          <div class="detail-label">Contact Number</div>
+          <div class="detail-value">{{ member.mobile if member.mobile else 'Not provided' }}</div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="detail-box">
+          <div class="detail-label">Address</div>
+          <div class="detail-value">
+            {{ member.address if member.address else 'Not provided' }}
+          </div>
+        </div>
+      </div>
+
+      {% if member.medical_notes %}
+      <div class="col-12">
+        <div class="detail-box">
+          <div class="detail-label">Medical Notes</div>
+          <div class="detail-value">{{ member.medical_notes }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex justify-content-center gap-3 mt-4 action-buttons">
+      <button type="button" 
+              class="btn btn-outline-orange px-4" 
+              data-bs-toggle="modal" 
+              data-bs-target="#deleteMemberModal">
+        <i class="bi bi-trash me-2"></i>Delete
+      </button>
+      <a href="{{ url_for('edit_family_member', member_id=member.id) }}" class="btn btn-blue px-4">
+        <i class="bi bi-pencil me-2"></i>Edit
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteMemberModal" tabindex="-1" aria-labelledby="deleteMemberModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold" id="deleteMemberModalLabel">Delete Family Member</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="text-center mb-3">
+          <i class="bi bi-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+        </div>
+        <p class="text-center mb-0">
+          Are you sure you want to delete <strong>{{ member.name }}</strong> from your family members list?
+        </p>
+        <p class="text-center text-muted small mt-2">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+        <form action="{{ url_for('delete_family_member', member_id=member.id) }}" method="POST" class="d-inline">
+          <button type="submit" class="btn btn-danger rounded-pill px-4">
+            <i class="bi bi-trash me-2"></i>Yes, Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

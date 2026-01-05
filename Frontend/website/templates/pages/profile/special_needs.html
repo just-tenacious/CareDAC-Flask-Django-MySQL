@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Special Needs - {{ app_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .needs-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  
+  .page-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(5,10,20,0.04);
+    padding: 2rem;
+    border: none;
+  }
+  
+  .page-card h1 {
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e1e1e;
+  }
+  
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #eef3f7;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  
+  .add-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  
+  .form-control {
+    border-radius: 12px;
+    height: 52px;
+    border: 1.5px solid #d6dbe2;
+  }
+  
+  .btn-add {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: #0b57b7;
+    color: white;
+    border: none;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  
+  .btn-add:hover {
+    background: #094a99;
+  }
+  
+  .btn-save {
+    background: #0b57b7;
+    color: #fff;
+    border-radius: 32px;
+    padding: 12px 36px;
+    border: none;
+    font-weight: 600;
+  }
+  
+  .btn-save:hover {
+    background: #094a99;
+  }
+  
+  .btn-cancel {
+    border-radius: 32px;
+    padding: 12px 36px;
+    border: 1px solid #0b57b7;
+    color: #0b57b7;
+    background: transparent;
+    font-weight: 600;
+  }
+  
+  .btn-cancel:hover {
+    background: #0b57b7;
+    color: white;
+  }
+  
+  .back-link {
+    color: #6b7280;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .back-link:hover {
+    color: #0b57b7;
+  }
+  
+  @media (max-width: 768px) {
+    .needs-container {
+      margin: 1rem auto;
+    }
+    
+    .page-card {
+      padding: 1.5rem;
+    }
+    
+    .page-card h1 {
+      font-size: 1.75rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="needs-container">
+  <div class="page-card">
+    <a href="{{ url_for('profile') }}" class="back-link">
+      <i class="bi bi-arrow-left"></i> Back to profile
+    </a>
+    
+    <h1>Special Needs</h1>
+
+    <div id="needsList">
+      <div class="list-item">
+        <div>Bathing</div>
+        <button class="btn btn-sm btn-outline-danger" onclick="removeNeed(this)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+      <div class="list-item">
+        <div>Walk on morning</div>
+        <button class="btn btn-sm btn-outline-danger" onclick="removeNeed(this)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+      <div class="list-item">
+        <div>Personal care</div>
+        <button class="btn btn-sm btn-outline-danger" onclick="removeNeed(this)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+
+    <hr class="my-4">
+    
+    <label class="mb-2 fw-semibold">Add Needs</label>
+    <div class="add-row mb-3">
+      <input id="addNeed" class="form-control" placeholder="Enter special need">
+      <button class="btn btn-add" onclick="addNeed()">+</button>
+    </div>
+
+    <div class="d-flex gap-3 justify-content-end flex-wrap mt-4">
+      <a class="btn btn-cancel" href="{{ url_for('profile') }}">Cancel</a>
+      <button class="btn btn-save" onclick="saveNeed()">Save Changes</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function addNeed() {
+    const input = document.getElementById('addNeed');
+    const value = input.value.trim();
+    
+    if (!value) {
+      alert('Please enter a special need');
+      return;
+    }
+    
+    const needsList = document.getElementById('needsList');
+    const newItem = document.createElement('div');
+    newItem.className = 'list-item';
+    newItem.innerHTML = `
+      <div>${value}</div>
+      <button class="btn btn-sm btn-outline-danger" onclick="removeNeed(this)">
+        <i class="bi bi-trash"></i>
+      </button>
+    `;
+    
+    needsList.appendChild(newItem);
+    input.value = '';
+  }
+  
+  function removeNeed(btn) {
+    if (confirm('Are you sure you want to remove this need?')) {
+      btn.closest('.list-item').remove();
+    }
+  }
+  
+  function saveNeed() {
+    alert('Special needs saved successfully!');
+    window.location.href = "{{ url_for('profile') }}";
+  }
+  
+  // Allow Enter key to add need
+  document.getElementById('addNeed').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addNeed();
+    }
+  });
+</script>
+{% endblock %}

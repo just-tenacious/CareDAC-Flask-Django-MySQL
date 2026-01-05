@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Add Family Member - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <div class="card shadow-sm rounded-4 border-0 p-4">
+    <!-- Back Link -->
+    <a href="{{ url_for('profile') }}" class="text-decoration-none text-muted mb-3 d-inline-flex align-items-center gap-2">
+      <i class="bi bi-arrow-left"></i> Back to profile
+    </a>
+    
+    <!-- Page Title -->
+    <h1 class="fw-bold mb-4">Add Family Member</h1>
+
+    <!-- Form -->
+    <form action="{{ url_for('add_family_member') }}" method="post">
+      
+      <!-- Full Name -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Full Name</label>
+        <input type="text" 
+               class="form-control form-control-lg rounded-3" 
+               placeholder="Enter full name" 
+               name="name" 
+               required>
+      </div>
+
+      <!-- Age & Gender -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Age</label>
+          <input type="number" 
+                 class="form-control form-control-lg rounded-3" 
+                 placeholder="Enter age" 
+                 name="age" 
+                 min="0" 
+                 max="120" 
+                 required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Gender</label>
+          <select class="form-select form-select-lg rounded-3" name="gender" required>
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Date of Birth & Relationship -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Date of Birth</label>
+          <input type="date" 
+                 class="form-control form-control-lg rounded-3" 
+                 name="dob">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Relationship</label>
+          <select class="form-select form-select-lg rounded-3" name="relationship">
+            <option value="">Select Relationship</option>
+            <option value="Son">Son</option>
+            <option value="Daughter">Daughter</option>
+            <option value="Father">Father</option>
+            <option value="Mother">Mother</option>
+            <option value="Brother">Brother</option>
+            <option value="Sister">Sister</option>
+            <option value="Spouse">Spouse</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mobile Number -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Mobile Number</label>
+        <input type="tel" 
+               class="form-control form-control-lg rounded-3" 
+               placeholder="Enter mobile number" 
+               name="mobile">
+      </div>
+
+      <!-- Address -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Address</label>
+        <textarea class="form-control form-control-lg rounded-3" 
+                  rows="3" 
+                  placeholder="Enter complete address" 
+                  name="address"></textarea>
+      </div>
+
+      <!-- Medical Notes -->
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Medical Notes (Optional)</label>
+        <textarea class="form-control form-control-lg rounded-3" 
+                  rows="2" 
+                  placeholder="Any allergies or medical conditions" 
+                  name="medical_notes"></textarea>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end">
+        <a href="{{ url_for('profile') }}" 
+           class="btn btn-outline-primary rounded-pill px-4 order-2 order-sm-1">
+          Cancel
+        </a>
+        <button type="submit" 
+                class="btn btn-primary rounded-pill px-4 order-1 order-sm-2">
+          Add Family Member
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
